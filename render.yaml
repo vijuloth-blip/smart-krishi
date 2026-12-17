@@ -1,0 +1,42 @@
+projects:
+  - name: Namma Raitha
+    environments:
+      - name: Production
+        services:
+          - type: web
+            name: namma-raitha
+            runtime: docker
+            plan: free
+            region: singapore
+            dockerfilePath: ./Dockerfile
+            autoDeploy: true
+            healthCheckPath: /
+            envVars:
+              - key: SPRING_PROFILES_ACTIVE
+                value: render
+              - key: DB_HOST
+                fromDatabase:
+                  name: namma-raitha-db
+                  property: host
+              - key: DB_PORT
+                fromDatabase:
+                  name: namma-raitha-db
+                  property: port
+              - key: DB_NAME
+                fromDatabase:
+                  name: namma-raitha-db
+                  property: database
+              - key: DB_USER
+                fromDatabase:
+                  name: namma-raitha-db
+                  property: user
+              - key: DB_PASSWORD
+                fromDatabase:
+                  name: namma-raitha-db
+                  property: password
+        databases:
+          - name: namma-raitha-db
+            databaseName: namma_raitha
+            user: namma_raitha
+            plan: free
+            region: singapore
