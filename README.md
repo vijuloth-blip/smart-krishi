@@ -23,3 +23,5 @@ The repository includes a Render Blueprint and Dockerfile. The Blueprint creates
 
 To deploy it, connect the GitHub repository to Render and create a Blueprint from `render.yaml`. The included configuration uses Render's free web service and free Postgres plan for a demo. Free Postgres expires after 30 days; after the 14-day upgrade period, Render deletes its data. Do not use this plan for important farmer records. Choose a paid database plan for persistent data.
 
+To use an external PostgreSQL provider such as Neon, set `SPRING_DATASOURCE_URL` on the Render web service to the provider's JDBC URL. Keep credentials in Render environment settings, not in the repository. The Render database settings remain as a fallback if this variable is removed.
+
