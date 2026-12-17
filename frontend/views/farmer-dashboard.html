@@ -1,0 +1,105 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h4 class="fw-bold text-success mb-0">Farmer Dashboard</h4>
+        <small class="text-muted">Overview of farms, crops, cultivation costs, and profitability</small>
+    </div>
+    <a href="#!/farmer/reports" class="btn btn-sk btn-sm"><i class="bi bi-file-earmark-bar-graph me-1"></i>View P&amp;L Report</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">Total Farms / Crops</small>
+                    <h4 class="fw-bold mb-0">{{data.totalFarms || 0}} / {{data.totalCrops || 0}}</h4>
+                </div>
+                <div class="kpi-icon bg-success-subtle text-success"><i class="bi bi-tree"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">Total Expenses</small>
+                    <h4 class="fw-bold text-danger mb-0">₹ {{data.totalExpenses | number:2}}</h4>
+                </div>
+                <div class="kpi-icon bg-danger-subtle text-danger"><i class="bi bi-wallet2"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">Total Crop Income</small>
+                    <h4 class="fw-bold text-primary mb-0">₹ {{data.totalIncome | number:2}}</h4>
+                </div>
+                <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-cash-stack"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">Net Profit / Loss</small>
+                    <h4 class="fw-bold mb-0" ng-class="data.netProfit >= 0 ? 'profit-text' : 'loss-text'">
+                        ₹ {{data.netProfit | number:2}}
+                    </h4>
+                </div>
+                <div class="kpi-icon bg-warning-subtle text-warning"><i class="bi bi-graph-up-arrow"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-5">
+        <div class="card card-modern p-3 h-100">
+            <h6 class="fw-bold mb-3">Expenses by Category</h6>
+            <canvas id="expenseChart" height="220"></canvas>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card card-modern p-3 h-100">
+            <h6 class="fw-bold mb-3">Crop-wise Expense vs Income</h6>
+            <canvas id="cropProfitChart" height="220"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card card-modern p-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h6 class="fw-bold mb-0">Quick Crop Financial Overview</h6>
+        <div class="input-group input-group-sm search-box">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" ng-model="searchText" placeholder="Search crop, farm, season, status...">
+            <button class="btn btn-outline-secondary" type="button" ng-if="searchText" ng-click="searchText = ''"><i class="bi bi-x"></i></button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+            <thead class="table-success">
+                <tr><th>Crop</th><th>Farm</th><th>Season</th><th>Area</th><th>Expense</th><th>Income</th><th>Profit / Loss</th><th>ROI</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="r in data.cropProfitability | filter:filterCropOverview">
+                    <td class="fw-semibold">{{r.cropName}}</td>
+                    <td>{{r.farmName}}</td>
+                    <td>{{r.season}}</td>
+                    <td>{{r.areaAcres}} ac</td>
+                    <td class="text-danger">₹ {{r.totalExpense | number:0}}</td>
+                    <td class="text-primary">₹ {{r.totalIncome | number:0}}</td>
+                    <td ng-class="r.profitLoss >= 0 ? 'profit-text' : 'loss-text'">₹ {{r.profitLoss | number:0}}</td>
+                    <td>{{r.roiPercent}}%</td>
+                    <td><span class="badge bg-secondary">{{r.status}}</span></td>
+                </tr>
+                <tr ng-if="(data.cropProfitability | filter:filterCropOverview).length === 0">
+                    <td colspan="9" class="text-center text-muted py-3">No matching crop records found.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

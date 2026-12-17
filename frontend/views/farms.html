@@ -1,0 +1,66 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h4 class="fw-bold text-success mb-0">My Farms</h4>
+    <div class="input-group input-group-sm search-box">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" ng-model="searchText" placeholder="Search farm, village, soil, irrigation...">
+        <button class="btn btn-outline-secondary" type="button" ng-if="searchText" ng-click="searchText = ''"><i class="bi bi-x"></i></button>
+    </div>
+</div>
+<div class="alert alert-success py-2 small" ng-if="message">{{message}}</div>
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card card-modern p-3">
+            <h6 class="fw-bold mb-3">{{editingId ? 'Edit Farm' : 'Add New Farm'}}</h6>
+            <form ng-submit="saveFarm()">
+                <div class="mb-2"><label class="form-label small">Farm Name *</label><input class="form-control form-control-sm" ng-model="form.farmName" required></div>
+                <div class="mb-2"><label class="form-label small">Location / Village *</label><input class="form-control form-control-sm" ng-model="form.location" required></div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><label class="form-label small">District</label><input class="form-control form-control-sm" ng-model="form.district"></div>
+                    <div class="col-6"><label class="form-label small">State</label><input class="form-control form-control-sm" ng-model="form.state"></div>
+                </div>
+                <div class="mb-2"><label class="form-label small">Total Area (Acres) *</label><input type="number" step="0.01" class="form-control form-control-sm" ng-model="form.totalAreaAcres" required></div>
+                <div class="mb-2">
+                    <label class="form-label small">Soil Type</label>
+                    <select class="form-select form-select-sm" ng-model="form.soilType">
+                        <option>Black Soil</option><option>Red Loamy Soil</option><option>Alluvial Soil</option><option>Sandy Loam</option><option>Clay Soil</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Irrigation Type</label>
+                    <select class="form-select form-select-sm" ng-model="form.irrigationType">
+                        <option>Borewell</option><option>Borewell + Drip</option><option>Canal</option><option>Sprinkler</option><option>Rainfed</option>
+                    </select>
+                </div>
+                <button class="btn btn-sk btn-sm w-100">{{editingId ? 'Update Farm' : 'Save Farm'}}</button>
+                <button type="button" class="btn btn-light btn-sm w-100 mt-2" ng-if="editingId" ng-click="resetForm()">Cancel</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card card-modern p-3">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small">
+                    <thead class="table-success">
+                        <tr><th>Farm Name</th><th>Location</th><th>Area (Acres)</th><th>Soil</th><th>Irrigation</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="f in farms | filter:filterFarm">
+                            <td class="fw-semibold">{{f.farmName}}</td>
+                            <td>{{f.location}}, {{f.district}}</td>
+                            <td>{{f.totalAreaAcres}}</td>
+                            <td>{{f.soilType}}</td>
+                            <td>{{f.irrigationType}}</td>
+                            <td>
+                                <button class="btn btn-outline-primary btn-sm py-0" ng-click="editFarm(f)"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-outline-danger btn-sm py-0" ng-click="deleteFarm(f.id)"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                        <tr ng-if="(farms | filter:filterFarm).length === 0">
+                            <td colspan="6" class="text-center text-muted py-3">No farms match your search.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

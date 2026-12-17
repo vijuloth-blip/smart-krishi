@@ -1,0 +1,64 @@
+<h4 class="fw-bold text-success mb-3">Crop Sales & Income</h4>
+<div class="alert alert-success py-2 small" ng-if="message">{{message}}</div>
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card card-modern p-3">
+            <h6 class="fw-bold mb-3">Record Crop Sale</h6>
+            <form ng-submit="addSale()">
+                <div class="mb-2">
+                    <label class="form-label small">Crop *</label>
+                    <select class="form-select form-select-sm" ng-model="form.cropRecordId" required ng-options="c.id as (c.cropName + ' (' + c.farmName + ')') for c in crops">
+                        <option value="">-- Select Crop --</option>
+                    </select>
+                </div>
+                <div class="mb-2"><label class="form-label small">Sale Date *</label><input type="date" class="form-control form-control-sm" ng-model="form.saleDate" required></div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><label class="form-label small">Quantity *</label><input type="number" step="0.01" class="form-control form-control-sm" ng-model="form.quantity" required></div>
+                    <div class="col-6">
+                        <label class="form-label small">Unit</label>
+                        <select class="form-select form-select-sm" ng-model="form.unit"><option>Quintal</option><option>Kg</option><option>Ton</option><option>Bag</option></select>
+                    </div>
+                </div>
+                <div class="mb-2"><label class="form-label small">Price per Unit (₹) *</label><input type="number" step="0.01" class="form-control form-control-sm" ng-model="form.pricePerUnit" required></div>
+                <div class="mb-2 fw-bold text-success small" ng-if="form.quantity && form.pricePerUnit">
+                    Estimated Total: ₹ {{(form.quantity * form.pricePerUnit) | number:2}}
+                </div>
+                <div class="mb-3"><label class="form-label small">Buyer / APMC Mandi</label><input class="form-control form-control-sm" ng-model="form.buyerOrMandi" placeholder="e.g., Tumakuru APMC"></div>
+                <button class="btn btn-sk btn-sm w-100">Record Sale</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card card-modern p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div class="input-group input-group-sm search-box">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" ng-model="searchText" placeholder="Search crop, APMC mandi, date...">
+                    <button class="btn btn-outline-secondary" type="button" ng-if="searchText" ng-click="searchText = ''"><i class="bi bi-x"></i></button>
+                </div>
+                <div class="fw-bold text-primary">Total Revenue: ₹ {{totalIncome() | number:2}}</div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small">
+                    <thead class="table-success">
+                        <tr><th>Date</th><th>Crop</th><th>Qty</th><th>Rate</th><th>Total Income</th><th>Buyer / Mandi</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="s in sales | filter:filterSale">
+                            <td>{{s.saleDate}}</td>
+                            <td class="fw-semibold">{{s.cropRecord.cropName}}</td>
+                            <td>{{s.quantity}} {{s.unit}}</td>
+                            <td>₹ {{s.pricePerUnit | number:2}}</td>
+                            <td class="fw-bold text-success">₹ {{s.totalAmount | number:2}}</td>
+                            <td>{{s.buyerOrMandi}}</td>
+                            <td><button class="btn btn-outline-danger btn-sm py-0" ng-click="deleteSale(s.id)"><i class="bi bi-trash"></i></button></td>
+                        </tr>
+                        <tr ng-if="(sales | filter:filterSale).length === 0">
+                            <td colspan="7" class="text-center text-muted py-3">No matching sales found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

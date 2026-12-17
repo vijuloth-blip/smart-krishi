@@ -1,0 +1,72 @@
+<h4 class="fw-bold text-success mb-3">Agricultural Expenses</h4>
+<div class="alert alert-success py-2 small" ng-if="message">{{message}}</div>
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card card-modern p-3">
+            <h6 class="fw-bold mb-3">Record New Expense</h6>
+            <form ng-submit="addExpense()">
+                <div class="mb-2">
+                    <label class="form-label small">Crop *</label>
+                    <select class="form-select form-select-sm" ng-model="form.cropRecordId" required ng-options="c.id as (c.cropName + ' (' + c.farmName + ')') for c in crops">
+                        <option value="">-- Select Crop --</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Category *</label>
+                    <select class="form-select form-select-sm" ng-model="form.categoryId" required ng-options="cat.id as cat.name for cat in categories">
+                        <option value="">-- Select Category --</option>
+                    </select>
+                </div>
+                <div class="mb-2"><label class="form-label small">Description / Item *</label><input class="form-control form-control-sm" ng-model="form.title" required placeholder="e.g., DAP Fertilizer 4 Bags"></div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><label class="form-label small">Amount (₹) *</label><input type="number" step="0.01" class="form-control form-control-sm" ng-model="form.amount" required></div>
+                    <div class="col-6"><label class="form-label small">Date *</label><input type="date" class="form-control form-control-sm" ng-model="form.expenseDate" required></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Payment Mode</label>
+                    <select class="form-select form-select-sm" ng-model="form.paymentMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Credit</option></select>
+                </div>
+                <button class="btn btn-sk btn-sm w-100">Add Expense</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card card-modern p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div class="d-flex flex-wrap gap-2">
+                    <select class="form-select form-select-sm w-auto" ng-model="filterCropId" ng-change="filterChanged()">
+                        <option value="">All Crops</option>
+                        <option ng-repeat="c in crops" value="{{c.id}}">{{c.cropName}} ({{c.farmName}})</option>
+                    </select>
+                    <div class="input-group input-group-sm search-box">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" ng-model="searchText" placeholder="Search item, category, mode, date...">
+                        <button class="btn btn-outline-secondary" type="button" ng-if="searchText" ng-click="searchText = ''"><i class="bi bi-x"></i></button>
+                    </div>
+                </div>
+                <div class="fw-bold text-danger">Total: ₹ {{totalShown() | number:2}}</div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small">
+                    <thead class="table-success">
+                        <tr><th>Date</th><th>Crop</th><th>Category</th><th>Description</th><th>Mode</th><th>Amount</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="e in expenses | filter:filterExpense">
+                            <td>{{e.expenseDate}}</td>
+                            <td>{{e.cropRecord.cropName}}</td>
+                            <td><span class="badge bg-success-subtle text-success">{{e.category.name}}</span></td>
+                            <td>{{e.title}}</td>
+                            <td>{{e.paymentMode}}</td>
+                            <td class="fw-bold text-danger">₹ {{e.amount | number:2}}</td>
+                            <td><button class="btn btn-outline-danger btn-sm py-0" ng-click="deleteExpense(e.id)"><i class="bi bi-trash"></i></button></td>
+                        </tr>
+                        <tr ng-if="(expenses | filter:filterExpense).length === 0">
+                            <td colspan="7" class="text-center text-muted py-3">No matching expenses found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

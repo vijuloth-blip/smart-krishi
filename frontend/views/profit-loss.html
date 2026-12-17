@@ -1,0 +1,40 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h4 class="fw-bold text-success mb-0">Crop Profitability & Profit/Loss Statement</h4>
+    <div class="d-flex gap-2 no-print">
+        <div class="input-group input-group-sm search-box">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" ng-model="searchText" placeholder="Search crop, farm, season...">
+            <button class="btn btn-outline-secondary" type="button" ng-if="searchText" ng-click="searchText = ''"><i class="bi bi-x"></i></button>
+        </div>
+        <button class="btn btn-outline-success btn-sm" ng-click="printReport()"><i class="bi bi-printer me-1"></i>Print Report</button>
+    </div>
+</div>
+<div class="card card-modern p-4">
+    <div class="row text-center mb-4 g-3">
+        <div class="col-md-4"><div class="p-3 bg-light rounded"><small class="text-muted">Total Cultivation Cost</small><h4 class="text-danger fw-bold">₹ {{report.totalExpenses | number:2}}</h4></div></div>
+        <div class="col-md-4"><div class="p-3 bg-light rounded"><small class="text-muted">Total Sales Revenue</small><h4 class="text-primary fw-bold">₹ {{report.totalIncome | number:2}}</h4></div></div>
+        <div class="col-md-4"><div class="p-3 bg-light rounded"><small class="text-muted">Net Profit / Loss</small><h4 ng-class="report.netProfit >= 0 ? 'profit-text' : 'loss-text'">₹ {{report.netProfit | number:2}}</h4></div></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle small">
+            <thead class="table-success">
+                <tr><th>Crop</th><th>Farm</th><th>Season</th><th>Area (Acres)</th><th>Total Expense</th><th>Total Income</th><th>Net Profit / Loss</th><th>ROI (%)</th></tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="r in report.cropProfitability | filter:filterReport">
+                    <td class="fw-semibold">{{r.cropName}}</td>
+                    <td>{{r.farmName}}</td>
+                    <td>{{r.season}}</td>
+                    <td>{{r.areaAcres}}</td>
+                    <td class="text-danger">₹ {{r.totalExpense | number:2}}</td>
+                    <td class="text-primary">₹ {{r.totalIncome | number:2}}</td>
+                    <td ng-class="r.profitLoss >= 0 ? 'profit-text' : 'loss-text'">₹ {{r.profitLoss | number:2}}</td>
+                    <td>{{r.roiPercent}}%</td>
+                </tr>
+                <tr ng-if="(report.cropProfitability | filter:filterReport).length === 0">
+                    <td colspan="8" class="text-center text-muted py-3">No matching crop records found.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

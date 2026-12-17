@@ -1,0 +1,34 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h4 class="fw-bold text-success mb-0">System Activity Logs</h4>
+    <div class="d-flex flex-wrap gap-2">
+        <select class="form-select form-select-sm w-auto" ng-model="roleFilter">
+            <option value="ALL">All Roles</option>
+            <option value="FARMER">FARMER</option>
+            <option value="ADMIN">ADMIN</option>
+        </select>
+        <div class="input-group input-group-sm search-box">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" ng-model="searchText" placeholder="Search user, action, description...">
+            <button class="btn btn-outline-secondary" type="button" ng-if="searchText" ng-click="searchText = ''"><i class="bi bi-x"></i></button>
+        </div>
+    </div>
+</div>
+<div class="card card-modern p-3">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover small mb-0">
+            <thead class="table-success"><tr><th>Timestamp</th><th>User</th><th>Role</th><th>Action</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr ng-repeat="a in activities | filter:filterActivity">
+                    <td>{{a.createdAt | date:'medium'}}</td>
+                    <td class="fw-semibold">{{a.userName}}</td>
+                    <td><span class="badge bg-dark">{{a.userRole}}</span></td>
+                    <td>{{a.actionType}}</td>
+                    <td>{{a.description}}</td>
+                </tr>
+                <tr ng-if="(activities | filter:filterActivity).length === 0">
+                    <td colspan="5" class="text-center text-muted py-3">No matching activity logs found.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

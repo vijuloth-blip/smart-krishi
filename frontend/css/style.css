@@ -1,0 +1,126 @@
+:root {
+    --sk-primary: #1b5e20;
+    --sk-secondary: #2e7d32;
+    --sk-accent: #f9a825;
+    --sk-bg: #f4f7f2;
+}
+
+body {
+    background-color: var(--sk-bg);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.sk-navbar {
+    background: linear-gradient(90deg, #1b5e20 0%, #2e7d32 100%);
+}
+
+.auth-wrapper {
+    min-height: 82vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-card {
+    max-width: 460px;
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(27, 94, 32, 0.12);
+}
+
+.auth-header {
+    background: linear-gradient(135deg, #1b5e20, #388e3c);
+    color: #fff;
+    border-radius: 16px 16px 0 0;
+    padding: 1.75rem;
+}
+
+.kpi-card {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    transition: transform 0.15s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+}
+
+.kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.card-modern {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.btn-sk {
+    background-color: var(--sk-primary);
+    color: #fff;
+    border: none;
+}
+
+.btn-sk:hover {
+    background-color: #144a18;
+    color: #fff;
+}
+
+.search-box {
+    max-width: 360px;
+    min-width: 220px;
+}
+
+.search-box .input-group-text {
+    background: #fff;
+    border-right: none;
+    color: var(--sk-primary);
+}
+
+.search-box .form-control {
+    border-left: none;
+}
+
+.search-box .form-control:focus {
+    box-shadow: none;
+    border-color: #ced4da;
+}
+
+.sk-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.48);
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.sk-modal-card {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 560px;
+    width: 100%;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+
+.profit-text { color: #1b5e20; font-weight: 700; }
+.loss-text { color: #c62828; font-weight: 700; }
+
+@media print {
+    .sk-navbar, footer, .no-print { display: none !important; }
+    body { background: #fff; }
+}

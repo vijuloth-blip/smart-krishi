@@ -1,0 +1,47 @@
+<div class="auth-wrapper">
+    <div class="card auth-card" style="max-width: 540px;">
+        <div class="auth-header text-center">
+            <h4 class="fw-bold mb-1">Farmer Registration</h4>
+            <p class="mb-0 small opacity-75">Join SMART KRISHI to digitize your farm records</p>
+        </div>
+        <div class="card-body p-4">
+            <div class="alert alert-danger py-2 small" ng-if="error">{{error}}</div>
+            <form ng-submit="register()">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Full Name *</label>
+                        <input type="text" class="form-control" ng-model="regForm.fullName" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Phone *</label>
+                        <input type="text" class="form-control" ng-model="regForm.phone" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Email *</label>
+                        <input type="email" class="form-control" ng-model="regForm.email" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Password (min 6 chars) *</label>
+                        <input type="password" class="form-control" ng-model="regForm.password" required minlength="6">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Village</label>
+                        <input type="text" class="form-control" ng-model="regForm.village">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">District</label>
+                        <input type="text" class="form-control" ng-model="regForm.district">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">State</label>
+                        <input type="text" class="form-control" ng-model="regForm.state">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-sk w-100 mt-4 py-2 fw-semibold" ng-disabled="loading">Register</button>
+            </form>
+            <div class="text-center mt-3 small">
+                Already registered? <a href="#!/login" class="text-success fw-semibold">Sign In</a>
+            </div>
+        </div>
+    </div>
+</div>

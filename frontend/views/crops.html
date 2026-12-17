@@ -1,0 +1,88 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h4 class="fw-bold text-success mb-0">Crop Cultivation Records</h4>
+    <div class="d-flex flex-wrap gap-2">
+        <select class="form-select form-select-sm w-auto" ng-model="statusFilter">
+            <option value="">All Status</option>
+            <option value="GROWING">GROWING</option>
+            <option value="HARVESTED">HARVESTED</option>
+            <option value="SOLD">SOLD</option>
+        </select>
+        <div class="input-group input-group-sm search-box">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" ng-model="searchText" placeholder="Search crop, variety, farm, season...">
+            <button class="btn btn-outline-secondary" type="button" ng-if="searchText" ng-click="searchText = ''"><i class="bi bi-x"></i></button>
+        </div>
+    </div>
+</div>
+<div class="alert alert-success py-2 small" ng-if="message">{{message}}</div>
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card card-modern p-3">
+            <h6 class="fw-bold mb-3">{{editingId ? 'Edit Crop' : 'Add Crop Record'}}</h6>
+            <form ng-submit="saveCrop()">
+                <div class="mb-2">
+                    <label class="form-label small">Select Farm *</label>
+                    <select class="form-select form-select-sm" ng-model="form.farmId" required ng-options="f.id as f.farmName for f in farms">
+                        <option value="">-- Choose Farm --</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Crop Name *</label>
+                    <input list="cropSuggestions" class="form-control form-control-sm" ng-model="form.cropName" required>
+                    <datalist id="cropSuggestions"><option ng-repeat="c in catalog" value="{{c.cropName}}"></datalist>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><label class="form-label small">Variety</label><input class="form-control form-control-sm" ng-model="form.variety"></div>
+                    <div class="col-6">
+                        <label class="form-label small">Season</label>
+                        <select class="form-select form-select-sm" ng-model="form.season"><option>Kharif</option><option>Rabi</option><option>Zaid</option></select>
+                    </div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><label class="form-label small">Sowing Date *</label><input type="date" class="form-control form-control-sm" ng-model="form.sowingDate" required></div>
+                    <div class="col-6"><label class="form-label small">Harvest Date</label><input type="date" class="form-control form-control-sm" ng-model="form.expectedHarvestDate"></div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><label class="form-label small">Area (Acres) *</label><input type="number" step="0.01" class="form-control form-control-sm" ng-model="form.cultivatedAreaAcres" required></div>
+                    <div class="col-6">
+                        <label class="form-label small">Status</label>
+                        <select class="form-select form-select-sm" ng-model="form.status"><option>GROWING</option><option>HARVESTED</option><option>SOLD</option></select>
+                    </div>
+                </div>
+                <div class="mb-3"><label class="form-label small">Notes</label><textarea class="form-control form-control-sm" rows="2" ng-model="form.notes"></textarea></div>
+                <button class="btn btn-sk btn-sm w-100">{{editingId ? 'Update Crop' : 'Save Crop'}}</button>
+                <button type="button" class="btn btn-light btn-sm w-100 mt-2" ng-if="editingId" ng-click="resetForm()">Cancel</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card card-modern p-3">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small">
+                    <thead class="table-success">
+                        <tr><th>Crop</th><th>Farm</th><th>Season</th><th>Area</th><th>Expense</th><th>Income</th><th>Profit/Loss</th><th>Status</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="c in crops | filter:filterCrop">
+                            <td><strong>{{c.cropName}}</strong><br><small class="text-muted">{{c.variety}}</small></td>
+                            <td>{{c.farmName}}</td>
+                            <td>{{c.season}}</td>
+                            <td>{{c.cultivatedAreaAcres}} ac</td>
+                            <td class="text-danger">₹ {{c.totalExpense | number:0}}</td>
+                            <td class="text-primary">₹ {{c.totalIncome | number:0}}</td>
+                            <td ng-class="c.profitLoss >= 0 ? 'profit-text' : 'loss-text'">₹ {{c.profitLoss | number:0}}</td>
+                            <td><span class="badge bg-secondary">{{c.status}}</span></td>
+                            <td>
+                                <button class="btn btn-outline-primary btn-sm py-0" ng-click="editCrop(c)"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-outline-danger btn-sm py-0" ng-click="deleteCrop(c.id)"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                        <tr ng-if="(crops | filter:filterCrop).length === 0">
+                            <td colspan="9" class="text-center text-muted py-3">No crop records match your search.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
