@@ -40,6 +40,9 @@ public class CropRecord {
     @Column(nullable = false, length = 30)
     private String status = "GROWING"; // GROWING, HARVESTED, SOLD
 
+    @Column(length = 30)
+    private String growthStage;
+
     @Column(length = 500)
     private String notes;
 
@@ -68,6 +71,8 @@ public class CropRecord {
     public void setCultivatedAreaAcres(BigDecimal cultivatedAreaAcres) { this.cultivatedAreaAcres = cultivatedAreaAcres; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public String getGrowthStage() { return growthStage; }
+    public void setGrowthStage(String growthStage) { this.growthStage = growthStage; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
     public LocalDateTime getCreatedAt() { return createdAt; }

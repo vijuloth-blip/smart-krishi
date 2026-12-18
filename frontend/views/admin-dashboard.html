@@ -1,40 +1,8 @@
-<h4 class="fw-bold text-success mb-4">Administrator Dashboard</h4>
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card kpi-card p-3">
-            <small class="text-muted">Registered Farmers</small>
-            <h3 class="fw-bold text-success mb-0">{{stats.totalFarmers || 0}}</h3>
-            <small class="text-muted" ng-if="stats.deletedFarmers > 0">{{stats.deletedFarmers}} temporarily deleted</small>
-        </div>
-    </div>
-    <div class="col-md-3"><div class="card kpi-card p-3"><small class="text-muted">Total Farms / Crops</small><h3 class="fw-bold mb-0">{{stats.totalFarms || 0}} / {{stats.totalCrops || 0}}</h3></div></div>
-    <div class="col-md-3"><div class="card kpi-card p-3"><small class="text-muted">Platform Expenses</small><h3 class="fw-bold text-danger mb-0">₹ {{stats.totalSystemExpenses | number:0}}</h3></div></div>
-    <div class="col-md-3"><div class="card kpi-card p-3"><small class="text-muted">Platform Sales</small><h3 class="fw-bold text-primary mb-0">₹ {{stats.totalSystemSales | number:0}}</h3></div></div>
-</div>
-<div class="card card-modern p-3">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <h6 class="fw-bold mb-0">Recent System Activities</h6>
-        <div class="input-group input-group-sm search-box">
-            <span class="input-group-text"><i class="bi bi-search"></i></span>
-            <input type="text" class="form-control" ng-model="searchText" placeholder="Search user, role, action, details...">
-            <button class="btn btn-outline-secondary" type="button" ng-if="searchText" ng-click="searchText = ''"><i class="bi bi-x"></i></button>
-        </div>
-    </div>
-    <div class="table-responsive">
-        <table class="table table-sm table-hover small mb-0">
-            <thead class="table-light"><tr><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Details</th></tr></thead>
-            <tbody>
-                <tr ng-repeat="a in stats.recentActivities | filter:filterActivity | limitTo:15">
-                    <td>{{a.createdAt | date:'short'}}</td>
-                    <td class="fw-semibold">{{a.userName}}</td>
-                    <td><span class="badge bg-secondary">{{a.userRole}}</span></td>
-                    <td>{{a.actionType}}</td>
-                    <td>{{a.description}}</td>
-                </tr>
-                <tr ng-if="(stats.recentActivities | filter:filterActivity).length === 0">
-                    <td colspan="5" class="text-center text-muted py-3">No matching activities found.</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
+<section class="page-intro"><div class="eyebrow">FPO / ADMIN OVERSIGHT</div><h1 class="page-title">Platform Dashboard</h1><p>Farmer activity and aggregate farm performance.</p></section>
+<section class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6"><article class="metric-card"><div class="metric-label">Registered Farmers</div><strong>{{stats.totalFarmers || 0}}</strong><small class="metric-foot">Active platform accounts</small><i class="bi bi-people metric-icon green"></i></article></div>
+    <div class="col-xl-3 col-md-6"><article class="metric-card"><div class="metric-label">Farms / Crop Records</div><strong>{{stats.totalFarms || 0}} / {{stats.totalCrops || 0}}</strong><small class="metric-foot">Records across the platform</small><i class="bi bi-flower2 metric-icon amber"></i></article></div>
+    <div class="col-xl-3 col-md-6"><article class="metric-card"><div class="metric-label">Total Expenses</div><strong>₹{{stats.totalSystemExpenses | number:0}}</strong><small class="metric-foot">Recorded cultivation costs</small><i class="bi bi-receipt metric-icon amber"></i></article></div>
+    <div class="col-xl-3 col-md-6"><article class="metric-card"><div class="metric-label">Total Sales Revenue</div><strong>₹{{stats.totalSystemSales | number:0}}</strong><small class="metric-foot">Recorded farmer sales</small><i class="bi bi-cash-stack metric-icon green"></i></article></div>
+</section>
+<section class="dashboard-panel oversight-note"><span class="integration-icon"><i class="bi bi-shield-check"></i></span><div><h2>Farm program oversight</h2><p>Aggregate records help FPO administrators review crop activity, input costs, and farmer market outcomes.</p></div></section>

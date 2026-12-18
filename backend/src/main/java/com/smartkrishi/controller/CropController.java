@@ -62,6 +62,7 @@ public class CropController {
             item.put("expectedHarvestDate", c.getExpectedHarvestDate());
             item.put("cultivatedAreaAcres", c.getCultivatedAreaAcres());
             item.put("status", c.getStatus());
+            item.put("growthStage", c.getGrowthStage());
             item.put("notes", c.getNotes());
             item.put("totalExpense", totalExpense);
             item.put("totalIncome", totalIncome);
@@ -93,6 +94,7 @@ public class CropController {
         }
         crop.setCultivatedAreaAcres(new BigDecimal(String.valueOf(req.get("cultivatedAreaAcres"))));
         crop.setStatus(String.valueOf(req.getOrDefault("status", "GROWING")));
+        crop.setGrowthStage(String.valueOf(req.getOrDefault("growthStage", "")));
         crop.setNotes(String.valueOf(req.getOrDefault("notes", "")));
 
         CropRecord saved = cropRecordRepository.save(crop);
@@ -130,6 +132,7 @@ public class CropController {
             crop.setCultivatedAreaAcres(new BigDecimal(String.valueOf(req.get("cultivatedAreaAcres"))));
         }
         crop.setStatus(String.valueOf(req.getOrDefault("status", crop.getStatus())));
+        crop.setGrowthStage(String.valueOf(req.getOrDefault("growthStage", crop.getGrowthStage() == null ? "" : crop.getGrowthStage())));
         crop.setNotes(String.valueOf(req.getOrDefault("notes", crop.getNotes())));
         return cropRecordRepository.save(crop);
     }

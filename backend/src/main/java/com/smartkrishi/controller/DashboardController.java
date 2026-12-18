@@ -63,12 +63,15 @@ public class DashboardController {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("cropId", c.getId());
             row.put("cropName", c.getCropName());
+            row.put("variety", c.getVariety());
             row.put("farmName", c.getFarm().getFarmName());
             row.put("season", c.getSeason());
             row.put("year", c.getSowingDate() == null ? null : c.getSowingDate().getYear());
             row.put("farmId", c.getFarm().getId());
             row.put("areaAcres", c.getCultivatedAreaAcres());
             row.put("status", c.getStatus());
+            row.put("growthStage", c.getGrowthStage());
+            row.put("expectedHarvestDate", c.getExpectedHarvestDate());
             row.put("totalExpense", exp);
             row.put("totalIncome", inc);
             row.put("profitLoss", pl);

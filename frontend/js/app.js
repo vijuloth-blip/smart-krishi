@@ -7,16 +7,14 @@ app.config(['$routeProvider', '$httpProvider', function($routeProvider, $httpPro
         .when('/login', { templateUrl: 'views/login.html', controller: 'AuthController' })
         .when('/register', { templateUrl: 'views/register.html', controller: 'AuthController' })
         .when('/farmer/dashboard', { templateUrl: 'views/farmer-dashboard.html', controller: 'FarmerDashboardController' })
-        .when('/farmer/farms', { templateUrl: 'views/farms.html', controller: 'FarmController' })
         .when('/farmer/crops', { templateUrl: 'views/crops.html', controller: 'CropController' })
         .when('/farmer/expenses', { templateUrl: 'views/expenses.html', controller: 'ExpenseController' })
         .when('/farmer/sales', { templateUrl: 'views/sales.html', controller: 'SaleController' })
+        .when('/farmer/market', { templateUrl: 'views/market-trends.html', controller: 'MarketController' })
+        .when('/farmer/soil-weather', { templateUrl: 'views/soil-weather.html', controller: 'SoilWeatherController' })
+        .when('/farmer/profile', { templateUrl: 'views/farms.html', controller: 'FarmController' })
         .when('/farmer/reports', { templateUrl: 'views/profit-loss.html', controller: 'ReportController' })
         .when('/admin/dashboard', { templateUrl: 'views/admin-dashboard.html', controller: 'AdminController' })
-        .when('/admin/farmers', { templateUrl: 'views/admin-farmers.html', controller: 'AdminController' })
-        .when('/admin/categories', { templateUrl: 'views/admin-categories.html', controller: 'AdminController' })
-        .when('/admin/crops', { templateUrl: 'views/admin-crops.html', controller: 'AdminController' })
-        .when('/admin/activities', { templateUrl: 'views/admin-activities.html', controller: 'AdminController' })
         .otherwise({ redirectTo: '/login' });
 
     $httpProvider.interceptors.push(['$q', '$location', function($q, $location) {
@@ -54,6 +52,10 @@ function($scope, $rootScope, $location, ApiService) {
 
     $scope.isActive = function(path) {
         return $location.path() === path;
+    };
+
+    $scope.isFinanceActive = function() {
+        return ['/farmer/expenses', '/farmer/sales'].indexOf($location.path()) !== -1;
     };
 
     $scope.logout = function() {

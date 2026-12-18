@@ -1,118 +1,87 @@
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+<section class="farmer-welcome mb-4">
     <div>
-        <h4 class="fw-bold text-success mb-0">Farmer Dashboard</h4>
-        <small class="text-muted">Overview of farms, crops, cultivation costs, and profitability</small>
+        <div class="eyebrow">FARM OVERVIEW</div>
+        <h1 class="welcome-title">Welcome, {{currentUser.fullName || 'Farmer'}} <span aria-hidden="true">👋</span></h1>
+        <p class="welcome-subtitle mb-0">{{currentUser.village || currentUser.district || 'Your farm'}}<span ng-if="currentUser.district">, {{currentUser.district}}</span><span ng-if="currentUser.state">, {{currentUser.state}}</span></p>
     </div>
-    <a href="#!/farmer/reports" class="btn btn-sk btn-sm"><i class="bi bi-file-earmark-bar-graph me-1"></i>View P&amp;L Report</a>
+    <a class="btn btn-primary-green d-none d-lg-inline-flex" href="#!/farmer/expenses"><i class="bi bi-plus-lg me-2"></i>Log Expense / Crop</a>
+</section>
+
+<div class="mobile-dashboard d-lg-none">
+    <section class="revenue-summary-card">
+        <div class="summary-heading">
+            <div><div class="eyebrow text-white-50">FINANCIAL OVERVIEW</div><h2>Multi-Year Revenue Summary</h2></div>
+            <select class="form-select form-select-sm summary-range" ng-model="summaryYearsCount" ng-change="updateFinancialSummary()" aria-label="Revenue summary period">
+                <option value="3">Last 3 years</option><option value="5">Last 5 years</option>
+            </select>
+        </div>
+        <div class="summary-total">Total Earnings <strong>₹{{summary.totalIncome | number:0}}</strong></div>
+        <div class="summary-metrics">
+            <div class="summary-metric profit-metric"><span>Net Profit</span><strong>₹{{summary.netProfit | number:0}}</strong><small>{{summary.netMargin | number:0}}% of revenue</small></div>
+            <div class="summary-metric expense-metric"><span>Expenses</span><strong>₹{{summary.totalExpenses | number:0}}</strong><small>Recorded costs</small></div>
+            <div class="summary-mini-chart" aria-label="Yearly revenue and expenses">
+                <div class="mini-bars"><div class="mini-bar" ng-repeat="y in summaryChartYears track by y.year" title="{{y.year}}: revenue ₹{{y.totalIncome}}, expenses ₹{{y.totalExpenses}}"><span class="bar-revenue" ng-style="{'height': barHeight(y.totalIncome, summaryChartYears) + '%'}"></span><span class="bar-expense" ng-style="{'height': barHeight(y.totalExpenses, summaryChartYears) + '%'}"></span><small>{{y.year}}</small></div></div>
+                <div class="mini-legend"><span><i class="legend-revenue"></i>Revenue</span><span><i class="legend-expense"></i>Expense</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block mt-4">
+        <div class="section-heading"><h2>Active Crops</h2><a href="#!/farmer/crops">View all</a></div>
+        <div class="active-crop-scroll" ng-if="activeCrops.length">
+            <article class="active-crop-card" ng-repeat="crop in activeCrops | limitTo:8">
+                <div class="crop-emoji">{{cropEmoji(crop.cropName)}}</div>
+                <strong>{{crop.cropName}}</strong>
+                <small>{{crop.season}} · {{crop.farmName}}</small>
+                <div class="crop-stage"><span>{{crop.growthStage || crop.status || 'Stage not set'}}</span><span>{{crop.areaAcres || 0}} acres</span></div>
+                <small ng-if="crop.expectedHarvestDate">Est. harvest: {{crop.expectedHarvestDate | date:'MMM yyyy'}}</small>
+            </article>
+        </div>
+        <div class="empty-state compact" ng-if="!activeCrops.length"><i class="bi bi-flower1"></i><span>No active crops yet.</span><a href="#!/farmer/crops">Add a crop</a></div>
+    </section>
+
+    <section class="section-block mt-4">
+        <div class="section-heading"><div><h2>Trending Market Crops</h2><small>APMC mandi rates</small></div><a href="#!/farmer/market">Market <i class="bi bi-arrow-up-right"></i></a></div>
+        <div class="market-preview-card">
+            <div class="market-preview-row" ng-repeat="item in marketHighlights">
+                <span class="market-crop-name"><span>{{item.icon}}</span>{{item.crop}}</span>
+                <span class="market-live-label">{{item.note}}</span>
+            </div>
+            <div class="integration-note"><i class="bi bi-info-circle"></i> Connect AGMARKNET / e-NAM to display live local prices.</div>
+        </div>
+    </section>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card kpi-card p-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <small class="text-muted">Total Farms / Crops</small>
-                    <h4 class="fw-bold mb-0">{{data.totalFarms || 0}} / {{data.totalCrops || 0}}</h4>
-                </div>
-                <div class="kpi-icon bg-success-subtle text-success"><i class="bi bi-tree"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card kpi-card p-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <small class="text-muted">Total Expenses</small>
-                    <h4 class="fw-bold text-danger mb-0">₹ {{data.totalExpenses | number:2}}</h4>
-                </div>
-                <div class="kpi-icon bg-danger-subtle text-danger"><i class="bi bi-wallet2"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card kpi-card p-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <small class="text-muted">Total Crop Income</small>
-                    <h4 class="fw-bold text-primary mb-0">₹ {{data.totalIncome | number:2}}</h4>
-                </div>
-                <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-cash-stack"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card kpi-card p-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <small class="text-muted">Net Profit / Loss</small>
-                    <h4 class="fw-bold mb-0" ng-class="data.netProfit >= 0 ? 'profit-text' : 'loss-text'">
-                        ₹ {{data.netProfit | number:2}}
-                    </h4>
-                </div>
-                <div class="kpi-icon bg-warning-subtle text-warning"><i class="bi bi-graph-up-arrow"></i></div>
-            </div>
-        </div>
-    </div>
-</div>
+<div class="desktop-dashboard d-none d-lg-block">
+    <section class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6"><article class="metric-card"><div class="metric-label">Total Revenue</div><strong>₹{{summary.totalIncome | number:0}}</strong><small class="metric-foot">{{summary.rangeLabel}} · recorded sales</small><i class="bi bi-cash-stack metric-icon green"></i></article></div>
+        <div class="col-xl-3 col-md-6"><article class="metric-card"><div class="metric-label">Total Expenses</div><strong>₹{{summary.totalExpenses | number:0}}</strong><small class="metric-foot">{{summary.rangeLabel}} · farm costs</small><i class="bi bi-receipt metric-icon amber"></i></article></div>
+        <div class="col-xl-3 col-md-6"><article class="metric-card"><div class="metric-label">Net Profit</div><strong ng-class="summary.netProfit >= 0 ? 'profit-text' : 'loss-text'">₹{{summary.netProfit | number:0}}</strong><small class="metric-foot">{{summary.netMargin | number:0}}% net margin</small><i class="bi bi-graph-up-arrow metric-icon green"></i></article></div>
+        <div class="col-xl-3 col-md-6"><article class="metric-card"><div class="metric-label">Active Acreage</div><strong>{{activeAcreage | number:1}} <small>acres</small></strong><small class="metric-foot">{{activeCrops.length}} active crop records</small><i class="bi bi-geo-alt metric-icon amber"></i></article></div>
+    </section>
 
-<div class="row g-4 mb-4">
-    <div class="col-md-5">
-        <div class="card card-modern p-3 h-100">
-            <h6 class="fw-bold mb-3">Expenses by Category</h6>
-            <canvas id="expenseChart" height="220"></canvas>
-        </div>
-    </div>
-    <div class="col-md-7">
-        <div class="card card-modern p-3 h-100">
-            <h6 class="fw-bold mb-3">Crop-wise Expense vs Income</h6>
-            <canvas id="cropProfitChart" height="220"></canvas>
-        </div>
-    </div>
-</div>
+    <section class="row g-3 mb-4">
+        <div class="col-xl-8"><article class="dashboard-panel h-100">
+            <div class="panel-heading"><div><h2>Financial Performance</h2><p>Revenue vs expense across your recent crop years</p></div><select class="form-select form-select-sm w-auto" ng-model="summaryYearsCount" ng-change="updateFinancialSummary()"><option value="3">Last 3 years</option><option value="5">Last 5 years</option></select></div>
+            <canvas id="yearlyPerformanceChart" height="112" aria-label="Revenue, expenses and net profit by year"></canvas>
+            <div class="chart-legend"><span><i class="legend-revenue"></i>Revenue (sales)</span><span><i class="legend-expense"></i>Expenses (costs)</span><span><i class="legend-profit"></i>Net profit</span></div>
+        </article></div>
+        <div class="col-xl-4"><article class="dashboard-panel h-100">
+            <div class="panel-heading"><div><h2>Trending High-Profit Crops</h2><p>Market forecast</p></div><a href="#!/farmer/market">Open market <i class="bi bi-arrow-up-right"></i></a></div>
+            <div class="integration-placeholder"><span class="integration-icon"><i class="bi bi-shop"></i></span><strong>Market insights are not connected</strong><p>Connect the AGMARKNET / e-NAM feed to show local mandi prices, 30-day trends, and crop forecasts.</p><a href="#!/farmer/market">Configure market view</a></div>
+        </article></div>
+    </section>
 
-<div class="card card-modern p-3 mb-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-        <div><h6 class="fw-bold mb-0">Five-Year Farm Performance</h6><small class="text-muted">Year-wise revenue, cultivation costs, and net profit</small></div>
-        <a href="#!/farmer/reports" class="btn btn-outline-success btn-sm">Open detailed report</a>
-    </div>
-    <canvas id="yearlyPerformanceChart" height="110" aria-label="Five-year revenue and profit chart"></canvas>
-</div>
-
-<div class="card card-modern p-3">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <h6 class="fw-bold mb-0">Quick Crop Financial Overview</h6>
-        <div class="d-flex flex-wrap gap-2">
-            <select class="form-select form-select-sm w-auto" ng-model="overviewFarm"><option value="">All Farms</option><option ng-repeat="f in farms" value="{{f.id}}">{{f.farmName}}</option></select>
-            <select class="form-select form-select-sm w-auto" ng-model="overviewSeason"><option value="">All Seasons</option><option>Kharif</option><option>Rabi</option><option>Zaid</option></select>
-            <select class="form-select form-select-sm w-auto" ng-model="overviewYear"><option value="">All Years</option><option ng-repeat="y in overviewYears" value="{{y}}">{{y}}</option></select>
-            <div class="input-group input-group-sm search-box">
-                <span class="input-group-text"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control" ng-model="searchText" placeholder="Search crop, farm, status...">
-                <button class="btn btn-outline-secondary" type="button" ng-if="searchText || overviewFarm || overviewSeason || overviewYear" ng-click="clearOverviewFilters()"><i class="bi bi-x"></i></button>
-            </div>
-        </div>
-    </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle small mb-0">
-            <thead class="table-success">
-                <tr><th>Crop</th><th>Farm</th><th>Season</th><th>Area</th><th>Expense</th><th>Income</th><th>Profit / Loss</th><th>ROI</th><th>Status</th></tr>
-            </thead>
+    <section class="dashboard-panel crop-history-panel">
+        <div class="panel-heading"><div><h2>Long-Term Crop Logs & Performance</h2><p>Season, acreage, yield and financial records</p></div><a href="#!/farmer/crops">Open crop history <i class="bi bi-arrow-up-right"></i></a></div>
+        <div class="table-responsive"><table class="table table-hover align-middle small mb-0">
+            <thead><tr><th>Crop Name</th><th>Variety</th><th>Season</th><th>Year</th><th>Area</th><th>Total Cost</th><th>Net Profit</th><th>Status</th></tr></thead>
             <tbody>
-                <tr ng-repeat="r in data.cropProfitability | filter:filterCropOverview">
-                    <td class="fw-semibold">{{r.cropName}}</td>
-                    <td>{{r.farmName}}</td>
-                    <td>{{r.season}}</td>
-                    <td>{{r.areaAcres}} ac</td>
-                    <td class="text-danger">₹ {{r.totalExpense | number:0}}</td>
-                    <td class="text-primary">₹ {{r.totalIncome | number:0}}</td>
-                    <td ng-class="r.profitLoss >= 0 ? 'profit-text' : 'loss-text'">₹ {{r.profitLoss | number:0}}</td>
-                    <td>{{r.roiPercent}}%</td>
-                    <td><span class="badge bg-secondary">{{r.status}}</span></td>
+                <tr ng-repeat="crop in data.cropProfitability | limitTo:10">
+                    <td class="fw-semibold">{{crop.cropName}}</td><td>{{crop.variety || '—'}}</td><td>{{crop.season}}</td><td>{{crop.year}}</td><td>{{crop.areaAcres | number:1}} ac</td><td>₹{{crop.totalExpense | number:0}}</td><td ng-class="crop.profitLoss >= 0 ? 'profit-text' : 'loss-text'">₹{{crop.profitLoss | number:0}}</td><td><span class="status-pill">{{crop.status}}</span></td>
                 </tr>
-                <tr ng-if="(data.cropProfitability | filter:filterCropOverview).length === 0">
-                    <td colspan="9" class="text-center text-muted py-3">No matching crop records found.</td>
-                </tr>
+                <tr ng-if="!data.cropProfitability.length"><td colspan="8" class="empty-table">Add crop records to build your long-term history.</td></tr>
             </tbody>
-        </table>
-    </div>
+        </table></div>
+    </section>
 </div>

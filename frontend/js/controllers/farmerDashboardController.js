@@ -1,88 +1,84 @@
 app.controller('FarmerDashboardController', ['$scope', 'ApiService', '$timeout',
 function($scope, ApiService, $timeout) {
-    $scope.data = { cropProfitability: [], expenseByCategory: [] };
-    $scope.loading = true;
-    $scope.searchText = '';
-    $scope.overviewFarm = '';
-    $scope.overviewSeason = '';
-    $scope.overviewYear = '';
-    $scope.overviewYears = [];
-    $scope.farms = [];
-
-    ApiService.get('/farms').then(function(res) { $scope.farms = res.data; });
+    $scope.data = { cropProfitability: [], yearlyPerformance: [] };
+    $scope.summary = { totalIncome: 0, totalExpenses: 0, netProfit: 0, netMargin: 0 };
+    $scope.summaryYearsCount = '3';
+    $scope.summaryChartYears = [];
+    $scope.activeCrops = [];
+    $scope.activeAcreage = 0;
+    $scope.marketHighlights = [
+        { crop: 'Paddy (Basmati)', icon: '🌾', note: 'Live rate unavailable' },
+        { crop: 'Cotton', icon: '☁️', note: 'Live rate unavailable' },
+        { crop: 'Maize', icon: '🌽', note: 'Live rate unavailable' },
+        { crop: 'Onion', icon: '🧅', note: 'Live rate unavailable' }
+    ];
+    var performanceChart = null;
 
     ApiService.get('/dashboard/farmer').then(function(res) {
-        $scope.data = res.data;
-        $scope.overviewYears = (res.data.yearlyPerformance || []).map(function(y) { return String(y.year); }).reverse();
-        $scope.overviewYear = $scope.overviewYears[0] || '';
-        $scope.loading = false;
-        $timeout(function() {
-            renderCharts(res.data);
-        }, 100);
+        $scope.data = res.data || $scope.data;
+        $scope.data.cropProfitability = $scope.data.cropProfitability || [];
+        $scope.data.yearlyPerformance = $scope.data.yearlyPerformance || [];
+        $scope.activeCrops = $scope.data.cropProfitability.filter(function(crop) {
+            return !['SOLD', 'HARVESTED'].includes(String(crop.status || '').toUpperCase());
+        });
+        $scope.activeAcreage = $scope.activeCrops.reduce(function(total, crop) {
+            return total + Number(crop.areaAcres || 0);
+        }, 0);
+        $scope.updateFinancialSummary();
     });
 
-    $scope.filterCropOverview = function(item) {
-        if ($scope.overviewFarm && String(item.farmId) !== String($scope.overviewFarm)) return false;
-        if ($scope.overviewSeason && item.season !== $scope.overviewSeason) return false;
-        if ($scope.overviewYear && String(item.year) !== String($scope.overviewYear)) return false;
-        if (!$scope.searchText) return true;
-        var q = $scope.searchText.toLowerCase();
-        return ((item.cropName || '') + ' ' + (item.farmName || '') + ' ' + (item.season || '') + ' ' + (item.status || ''))
-            .toLowerCase().indexOf(q) !== -1;
+    $scope.updateFinancialSummary = function() {
+        var allYears = $scope.data.yearlyPerformance || [];
+        var count = Number($scope.summaryYearsCount || 3);
+        $scope.summaryChartYears = allYears.slice(-count);
+        var totals = $scope.summaryChartYears.reduce(function(acc, year) {
+            acc.income += Number(year.totalIncome || 0);
+            acc.expenses += Number(year.totalExpenses || 0);
+            acc.profit += Number(year.netProfit || 0);
+            return acc;
+        }, { income: 0, expenses: 0, profit: 0 });
+        var firstYear = $scope.summaryChartYears[0];
+        var lastYear = $scope.summaryChartYears[$scope.summaryChartYears.length - 1];
+        $scope.summary = {
+            totalIncome: totals.income,
+            totalExpenses: totals.expenses,
+            netProfit: totals.profit,
+            netMargin: totals.income ? totals.profit * 100 / totals.income : 0,
+            rangeLabel: firstYear && lastYear ? firstYear.year + '–' + lastYear.year : 'No yearly records'
+        };
+        $timeout(renderFinancialChart, 100);
     };
 
-    $scope.clearOverviewFilters = function() {
-        $scope.searchText = '';
-        $scope.overviewFarm = '';
-        $scope.overviewSeason = '';
-        $scope.overviewYear = '';
+    $scope.barHeight = function(value, years) {
+        var max = Math.max.apply(null, (years || []).map(function(y) { return Math.max(Number(y.totalIncome || 0), Number(y.totalExpenses || 0)); }).concat([1]));
+        return Math.max(4, Number(value || 0) * 100 / max);
     };
 
-    function renderCharts(d) {
-        var expCtx = document.getElementById('expenseChart');
-        if (expCtx && d.expenseByCategory && d.expenseByCategory.length > 0) {
-            new Chart(expCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: d.expenseByCategory.map(function(x) { return x.category; }),
-                    datasets: [{
-                        data: d.expenseByCategory.map(function(x) { return x.amount; }),
-                        backgroundColor: ['#2e7d32', '#f9a825', '#1565c0', '#c62828', '#6a1b9a', '#00838f', '#ef6c00']
-                    }]
-                },
-                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
-            });
-        }
+    $scope.cropEmoji = function(name) {
+        var crop = String(name || '').toLowerCase();
+        if (crop.indexOf('paddy') !== -1 || crop.indexOf('rice') !== -1) return '🌾';
+        if (crop.indexOf('cotton') !== -1) return '☁️';
+        if (crop.indexOf('maize') !== -1) return '🌽';
+        if (crop.indexOf('onion') !== -1) return '🧅';
+        if (crop.indexOf('tomato') !== -1) return '🍅';
+        return '🌱';
+    };
 
-        var plCtx = document.getElementById('cropProfitChart');
-        if (plCtx && d.cropProfitability && d.cropProfitability.length > 0) {
-            new Chart(plCtx, {
-                type: 'bar',
-                data: {
-                    labels: d.cropProfitability.map(function(x) { return x.cropName; }),
-                    datasets: [
-                        { label: 'Expense (Rs)', data: d.cropProfitability.map(function(x) { return x.totalExpense; }), backgroundColor: '#ef5350' },
-                        { label: 'Income (Rs)', data: d.cropProfitability.map(function(x) { return x.totalIncome; }), backgroundColor: '#43a047' }
-                    ]
-                },
-                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
-            });
-        }
-
-        var yearCtx = document.getElementById('yearlyPerformanceChart');
-        if (yearCtx && d.yearlyPerformance && d.yearlyPerformance.length > 0) {
-            new Chart(yearCtx, {
-                type: 'bar',
-                data: {
-                    labels: d.yearlyPerformance.map(function(x) { return x.year; }),
-                    datasets: [
-                        { label: 'Revenue (₹)', data: d.yearlyPerformance.map(function(x) { return x.totalIncome; }), backgroundColor: '#43a047' },
-                        { label: 'Expenses (₹)', data: d.yearlyPerformance.map(function(x) { return x.totalExpenses; }), backgroundColor: '#f9a825' },
-                        { label: 'Net Profit (₹)', data: d.yearlyPerformance.map(function(x) { return x.netProfit; }), type: 'line', borderColor: '#1565c0', backgroundColor: '#1565c0', tension: 0.25 }
-                    ]
-                },
-                options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
-            });
-        }
+    function renderFinancialChart() {
+        var canvas = document.getElementById('yearlyPerformanceChart');
+        if (!canvas || !window.Chart || !$scope.summaryChartYears.length) return;
+        if (performanceChart) performanceChart.destroy();
+        performanceChart = new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: $scope.summaryChartYears.map(function(y) { return y.year; }),
+                datasets: [
+                    { label: 'Revenue (₹)', data: $scope.summaryChartYears.map(function(y) { return y.totalIncome; }), backgroundColor: '#2c9b50', borderRadius: 5 },
+                    { label: 'Expenses (₹)', data: $scope.summaryChartYears.map(function(y) { return y.totalExpenses; }), backgroundColor: '#f3bd48', borderRadius: 5 },
+                    { label: 'Net Profit (₹)', data: $scope.summaryChartYears.map(function(y) { return y.netProfit; }), type: 'line', borderColor: '#3977ba', backgroundColor: '#3977ba', tension: 0.25 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#edf1eb' } }, x: { grid: { display: false } } } }
+        });
     }
 }]);
