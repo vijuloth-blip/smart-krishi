@@ -8,6 +8,7 @@ import com.smartkrishi.service.AuthTokenService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -17,83 +18,75 @@ public class AuthController {
     private final ActivityLogRepository activityLogRepository;
     private final BCryptPasswordEncoder passwordEncoder;
     private final AuthTokenService authTokenService;
+    private final com.smartkrishi.service.OtpLoginService otpLoginService;
 
     public AuthController(UserRepository userRepository,
                           ActivityLogRepository activityLogRepository,
                           BCryptPasswordEncoder passwordEncoder,
-                          AuthTokenService authTokenService) {
+                          AuthTokenService authTokenService,
+                          com.smartkrishi.service.OtpLoginService otpLoginService) {
         this.userRepository = userRepository;
         this.activityLogRepository = activityLogRepository;
         this.passwordEncoder = passwordEncoder;
         this.authTokenService = authTokenService;
+        this.otpLoginService = otpLoginService;
     }
 
     @PostMapping("/register")
     public Map<String, Object> register(@RequestBody Map<String, String> req) {
         String fullName = req.getOrDefault("fullName", "").trim();
         String email = req.getOrDefault("email", "").trim().toLowerCase();
-        String phone = req.getOrDefault("phone", "").trim();
-        String password = req.getOrDefault("password", "");
+        String phone = normalizePhone(req.getOrDefault("phone", ""));
 
-        if (fullName.isEmpty() || email.isEmpty() || phone.isEmpty() || password.length() < 6) {
-            throw new IllegalArgumentException("Full name, email, phone, and password (min 6 chars) are required.");
+        if (fullName.isEmpty() || email.isEmpty() || phone.isEmpty()) {
+            throw new IllegalArgumentException("Full name, email, and a valid international phone number are required.");
         }
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new IllegalArgumentException("An account with this email already exists.");
+        }
+        if (userRepository.existsByPhone(phone)) {
+            throw new IllegalArgumentException("An account with this mobile number already exists.");
         }
 
         User user = new User();
         user.setFullName(fullName);
         user.setEmail(email);
         user.setPhone(phone);
-        user.setPasswordHash(passwordEncoder.encode(password));
+        user.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
         user.setRole("FARMER");
         user.setVillage(req.getOrDefault("village", ""));
         user.setDistrict(req.getOrDefault("district", ""));
         user.setState(req.getOrDefault("state", ""));
         user.setActive(true);
         user.setDeleted(false);
+        user.setKycStatus("PENDING");
 
         User saved = userRepository.save(user);
         activityLogRepository.save(new ActivityLog(saved.getFullName(), "FARMER", "REGISTER",
                 "New farmer registered from " + saved.getDistrict() + ", " + saved.getState()));
 
-        String token = authTokenService.createToken(saved);
-        return Map.of("token", token, "user", saved, "message", "Registration successful");
+        return Map.of("message", "Registration submitted. Sign in using an email, SMS, or WhatsApp one-time code.", "userId", saved.getId());
     }
 
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Map<String, String> req) {
-        String email = req.getOrDefault("email", "").trim().toLowerCase();
-        String password = req.getOrDefault("password", "");
-        String expectedRole = req.getOrDefault("expectedRole", "").trim().toUpperCase();
+        throw new IllegalArgumentException("Password-only sign-in is disabled. Use the OTP sign-in flow.");
+    }
 
-        if (!expectedRole.isEmpty() && !expectedRole.equals("ADMIN") && !expectedRole.equals("FARMER")) {
-            throw new IllegalArgumentException("Choose either Admin or Raitha sign-in.");
-        }
+    @GetMapping("/otp/channels")
+    public Map<String, Object> otpChannels() { return otpLoginService.channelStatus(); }
 
-        User user = userRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password."));
+    @GetMapping("/otp/captcha")
+    public Map<String, String> captcha() { return otpLoginService.newCaptcha(); }
 
-        if (Boolean.TRUE.equals(user.getDeleted())) {
-            throw new IllegalArgumentException("Your account is temporarily deleted. Please contact admin to restore it.");
-        }
-        if (!Boolean.TRUE.equals(user.getActive())) {
-            throw new IllegalArgumentException("Your account is deactivated. Please contact admin.");
-        }
-        if (!passwordEncoder.matches(password, user.getPasswordHash())) {
-            throw new IllegalArgumentException("Invalid email or password.");
-        }
-        if (!expectedRole.isEmpty() && !expectedRole.equalsIgnoreCase(user.getRole())) {
-            throw new IllegalArgumentException(expectedRole.equals("ADMIN")
-                    ? "This account is not an administrator. Choose Raitha sign-in."
-                    : "This account is not a farmer account. Choose Admin sign-in.");
-        }
+    @PostMapping("/otp/request")
+    public Map<String, Object> requestOtp(@RequestBody Map<String, String> req) {
+        return otpLoginService.requestCode(req);
+    }
 
-        String token = authTokenService.createToken(user);
-        activityLogRepository.save(new ActivityLog(user.getFullName(), user.getRole(), "LOGIN",
-                user.getFullName() + " logged into Smart Krishi"));
-        return Map.of("token", token, "user", user, "message", "Login successful");
+    @PostMapping("/otp/verify")
+    public Map<String, Object> verifyOtp(@RequestBody Map<String, String> req) {
+        return otpLoginService.verifyCode(req);
     }
 
     @PostMapping("/logout")
@@ -105,5 +98,12 @@ public class AuthController {
     @GetMapping("/me")
     public User me(@RequestHeader("X-Auth-Token") String token) {
         return authTokenService.requireUser(token);
+    }
+
+    private String normalizePhone(String value) {
+        String normalized = value == null ? "" : value.trim().replaceAll("[\\s()\\-]", "");
+        if (normalized.matches("\\d{10}")) normalized = "+91" + normalized;
+        if (!normalized.matches("\\+[1-9]\\d{7,14}")) return "";
+        return normalized;
     }
 }

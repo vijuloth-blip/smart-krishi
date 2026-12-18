@@ -12,31 +12,29 @@
 <body ng-controller="MainController">
 <div class="app-frame" ng-class="{'is-auth': !isLoggedIn()}">
     <aside class="desktop-sidebar" ng-if="isLoggedIn()">
-        <a class="brand-lockup" href="#!/{{currentUser.role === 'ADMIN' ? 'admin/dashboard' : 'farmer/dashboard'}}">
+        <a class="brand-lockup" href="#!/{{currentUser.role === 'FARMER' ? 'farmer/dashboard' : 'admin/dashboard'}}">
             <span class="brand-mark"><img src="assets/smart-krishi-mark.png" alt=""></span>
             <span><strong>SMART KRISHI</strong><small>Farmer Expense & Crop Management</small></span>
         </a>
-        <div class="sidebar-section-label">FARM</div>
+        <div class="sidebar-section-label" ng-if="currentUser.role === 'FARMER'">FARMER PORTAL</div>
         <nav class="sidebar-nav" ng-if="currentUser.role === 'FARMER'">
-            <a href="#!/farmer/dashboard" ng-class="{active: isActive('/farmer/dashboard')}"><i class="bi bi-grid-1x2"></i>Dashboard</a>
-            <a href="#!/farmer/crops" ng-class="{active: isActive('/farmer/crops')}"><i class="bi bi-journal-richtext"></i>Crop History</a>
-            <a href="#!/farmer/expenses" ng-class="{active: isFinanceActive()}"><i class="bi bi-cash-coin"></i>Expense & Revenue</a>
-            <a href="#!/farmer/market" ng-class="{active: isActive('/farmer/market')}"><i class="bi bi-shop-window"></i>Market Trends</a>
-            <a href="#!/farmer/soil-weather" ng-class="{active: isActive('/farmer/soil-weather')}"><i class="bi bi-cloud-sun"></i>Soil & Weather</a>
-            <a href="#!/farmer/reports" ng-class="{active: isActive('/farmer/reports')}"><i class="bi bi-bar-chart-line"></i>Reports</a>
+            <a href="#!/farmer/dashboard" ng-class="{active: isActive('/farmer/dashboard')}"><i class="bi bi-house-door"></i>Dashboard (Home)</a>
+            <a href="#!/farmer/crops" ng-class="{active: isActive('/farmer/crops') || isActive('/farmer/profile')}"><i class="bi bi-journal-richtext"></i>My Crops & Plots</a>
+            <a href="#!/farmer/expenses" ng-class="{active: isFinanceActive() && !isActive('/farmer/reports')}"><i class="bi bi-cash-coin"></i>Expense & Revenue Ledger</a>
+            <a href="#!/farmer/market" ng-class="{active: isActive('/farmer/market')}"><i class="bi bi-shop-window"></i>Market & Mandi Trends</a>
+            <a href="#!/farmer/reports" ng-class="{active: isActive('/farmer/reports')}"><i class="bi bi-bar-chart-line"></i>Past Records & Reports</a>
+            <a href="#!/farmer/schemes" ng-class="{active: isActive('/farmer/schemes')}"><i class="bi bi-bell"></i>Schemes & Alerts</a>
+            <a href="#!/farmer/profile" ng-class="{active: isActive('/farmer/profile')}"><i class="bi bi-person-gear"></i>Profile & Support</a>
         </nav>
-        <div class="sidebar-section-label" ng-if="currentUser.role === 'ADMIN'">OVERVIEW</div>
-        <nav class="sidebar-nav" ng-if="currentUser.role === 'ADMIN'">
-            <a href="#!/admin/dashboard" ng-class="{active: isActive('/admin/dashboard')}"><i class="bi bi-grid-1x2"></i>Platform Dashboard</a>
-            <a href="#!/admin/farmers" ng-class="{active: isActive('/admin/farmers')}"><i class="bi bi-people"></i>Farmer Accounts</a>
-            <a href="#!/admin/crop-catalog" ng-class="{active: isActive('/admin/crop-catalog')}"><i class="bi bi-flower2"></i>Crop Catalog</a>
-            <a href="#!/admin/categories" ng-class="{active: isActive('/admin/categories')}"><i class="bi bi-tags"></i>Expense Categories</a>
-            <a href="#!/admin/activities" ng-class="{active: isActive('/admin/activities')}"><i class="bi bi-clock-history"></i>Activity Log</a>
-        </nav>
-        <div class="sidebar-section-label" ng-if="currentUser.role === 'ADMIN'">FARM INSIGHTS</div>
-        <nav class="sidebar-nav" ng-if="currentUser.role === 'ADMIN'">
-            <a href="#!/market" ng-class="{active: isActive('/market')}"><i class="bi bi-shop-window"></i>Market Trends</a>
-            <a href="#!/planner" ng-class="{active: isActive('/planner')}"><i class="bi bi-calendar2-week"></i>Crop Planner</a>
+        <div class="sidebar-section-label" ng-if="currentUser.role !== 'FARMER'">ADMIN COMMAND PORTAL</div>
+        <nav class="sidebar-nav" ng-if="currentUser.role !== 'FARMER'">
+            <a href="#!/admin/dashboard" ng-class="{active: isActive('/admin/dashboard')}"><i class="bi bi-grid-1x2"></i>Command Dashboard</a>
+            <a href="#!/admin/farmers" ng-class="{active: isActive('/admin/farmers')}"><i class="bi bi-person-vcard"></i>Farmer Directory & KYC</a>
+            <a href="#!/admin/records" ng-class="{active: isActive('/admin/records')}"><i class="bi bi-journal-check"></i>Crop & Past-Record Verification</a>
+            <a href="#!/admin/markets" ng-class="{active: isActive('/admin/markets')}"><i class="bi bi-shop-window"></i>Market & MSP Manager</a>
+            <a href="#!/admin/advisories" ng-class="{active: isActive('/admin/advisories')}"><i class="bi bi-megaphone"></i>Advisory & Broadcast Center</a>
+            <a href="#!/admin/reports" ng-class="{active: isActive('/admin/reports')}"><i class="bi bi-bar-chart-line"></i>Reports & Exports</a>
+            <a href="#!/admin/roles" ng-if="currentUser.role === 'ADMIN'" ng-class="{active: isActive('/admin/roles')}"><i class="bi bi-shield-lock"></i>Roles & Audit Logs</a>
         </nav>
         <div class="sidebar-account mt-auto">
             <a href="#!/farmer/profile" class="account-card" ng-if="currentUser.role === 'FARMER'">
@@ -44,7 +42,7 @@
                 <span class="account-copy"><strong>{{currentUser.fullName}}</strong><small>{{currentUser.village || currentUser.district || 'Farmer profile'}}</small></span>
                 <i class="bi bi-gear"></i>
             </a>
-            <div class="account-card" ng-if="currentUser.role === 'ADMIN'">
+            <div class="account-card" ng-if="currentUser.role !== 'FARMER'">
                 <span class="avatar"><i class="bi bi-shield-check"></i></span>
                 <span class="account-copy"><strong>{{currentUser.fullName}}</strong><small>FPO / Admin</small></span>
             </div>
@@ -54,9 +52,9 @@
 
     <main class="main-column" ng-class="{'auth-main': !isLoggedIn()}">
         <header class="mobile-topbar" ng-if="isLoggedIn()">
-            <a class="mobile-brand" href="#!/{{currentUser.role === 'ADMIN' ? 'admin/dashboard' : 'farmer/dashboard'}}"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</a>
+            <a class="mobile-brand" href="#!/{{currentUser.role === 'FARMER' ? 'farmer/dashboard' : 'admin/dashboard'}}"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</a>
             <a class="mobile-profile-button" href="#!/farmer/profile" ng-if="currentUser.role === 'FARMER'" aria-label="Profile"><i class="bi bi-person-circle"></i></a>
-            <button class="mobile-profile-button" ng-if="currentUser.role === 'ADMIN'" ng-click="logout()" aria-label="Log out"><i class="bi bi-box-arrow-right"></i></button>
+            <button class="mobile-profile-button" ng-if="currentUser.role !== 'FARMER'" ng-click="logout()" aria-label="Log out"><i class="bi bi-box-arrow-right"></i></button>
         </header>
         <section class="page-content" ng-class="{'auth-content': !isLoggedIn()}">
             <div ng-view></div>
@@ -66,16 +64,16 @@
     <nav class="mobile-bottom-nav" ng-if="isLoggedIn() && currentUser.role === 'FARMER'" aria-label="Farmer app navigation">
         <a href="#!/farmer/dashboard" ng-class="{active: isActive('/farmer/dashboard')}"><i class="bi bi-house-door"></i><span>Home</span></a>
         <a href="#!/farmer/crops" ng-class="{active: isActive('/farmer/crops')}"><i class="bi bi-flower2"></i><span>Crops</span></a>
-        <a href="#!/farmer/expenses" ng-class="{active: isFinanceActive()}"><i class="bi bi-receipt"></i><span>Expenses</span></a>
+        <a href="#!/farmer/expenses" ng-class="{active: isFinanceActive() && !isActive('/farmer/reports')}"><i class="bi bi-receipt"></i><span>Ledger</span></a>
         <a href="#!/farmer/market" ng-class="{active: isActive('/farmer/market')}"><i class="bi bi-shop"></i><span>Market</span></a>
         <a href="#!/farmer/profile" ng-class="{active: isActive('/farmer/profile')}"><i class="bi bi-person"></i><span>Profile</span></a>
     </nav>
-    <nav class="mobile-bottom-nav" ng-if="isLoggedIn() && currentUser.role === 'ADMIN'" aria-label="Admin navigation">
-        <a href="#!/admin/dashboard" ng-class="{active: isActive('/admin/dashboard')}"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
+    <nav class="mobile-bottom-nav" ng-if="isLoggedIn() && currentUser.role !== 'FARMER'" aria-label="Admin navigation">
+        <a href="#!/admin/dashboard" ng-class="{active: isActive('/admin/dashboard')}"><i class="bi bi-grid-1x2"></i><span>Command</span></a>
         <a href="#!/admin/farmers" ng-class="{active: isActive('/admin/farmers')}"><i class="bi bi-people"></i><span>Farmers</span></a>
-        <a href="#!/admin/crop-catalog" ng-class="{active: isActive('/admin/crop-catalog')}"><i class="bi bi-flower2"></i><span>Crops</span></a>
-        <a href="#!/admin/categories" ng-class="{active: isActive('/admin/categories')}"><i class="bi bi-tags"></i><span>Categories</span></a>
-        <a href="#!/admin/activities" ng-class="{active: isActive('/admin/activities')}"><i class="bi bi-clock-history"></i><span>Activity</span></a>
+        <a href="#!/admin/records" ng-class="{active: isActive('/admin/records')}"><i class="bi bi-journal-check"></i><span>Records</span></a>
+        <a href="#!/admin/markets" ng-class="{active: isActive('/admin/markets')}"><i class="bi bi-shop"></i><span>Market</span></a>
+        <a href="#!/admin/advisories" ng-class="{active: isActive('/admin/advisories')}"><i class="bi bi-megaphone"></i><span>Alerts</span></a>
     </nav>
 </div>
 
@@ -94,6 +92,5 @@
 <script src="js/controllers/reportController.js"></script>
 <script src="js/controllers/adminController.js"></script>
 <script src="js/controllers/marketController.js"></script>
-<script src="js/controllers/soilWeatherController.js"></script>
 </body>
 </html>

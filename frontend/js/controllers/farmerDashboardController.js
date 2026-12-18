@@ -1,5 +1,5 @@
-app.controller('FarmerDashboardController', ['$scope', 'ApiService', '$timeout',
-function($scope, ApiService, $timeout) {
+app.controller('FarmerDashboardController', ['$scope', 'ApiService', '$timeout', '$location',
+function($scope, ApiService, $timeout, $location) {
     $scope.data = { cropProfitability: [], yearlyPerformance: [] };
     $scope.summary = { totalIncome: 0, totalExpenses: 0, netProfit: 0, netMargin: 0 };
     $scope.summaryYearsCount = '3';
@@ -10,6 +10,25 @@ function($scope, ApiService, $timeout) {
     $scope.marketFeedAvailable = false;
     $scope.marketFeedMessage = 'Official daily mandi prices are not configured yet.';
     var performanceChart = null;
+
+    $scope.requestForm = { requestType: 'PRESENT', priority: 'NORMAL' };
+    $scope.farmerRequests = [];
+    $scope.farmerAdvisories = [];
+    $scope.error = '';
+    $scope.message = '';
+    if ($location.path() === '/farmer/requests') {
+        ApiService.get('/farmer/requests').then(function(res) { $scope.farmerRequests = res.data || []; }, function(err) { $scope.error = err.data && err.data.error || 'Could not load your requests.'; });
+        ApiService.get('/crops').then(function(res) { $scope.farmerCrops = res.data || []; });
+    }
+    if ($location.path() === '/farmer/schemes') {
+        ApiService.get('/farmer/advisories').then(function(res) { $scope.farmerAdvisories = res.data || []; }, function(err) { $scope.error = err.data && err.data.error || 'Could not load advisories.'; });
+    }
+    $scope.submitFarmerRequest = function() {
+        $scope.error = ''; $scope.message = ''; $scope.loading = true;
+        ApiService.post('/farmer/requests', $scope.requestForm).then(function(res) {
+            $scope.message = 'Request submitted for staff review.'; $scope.farmerRequests.unshift(res.data); $scope.requestForm = { requestType: 'PRESENT', priority: 'NORMAL' };
+        }, function(err) { $scope.error = err.data && err.data.error || 'Request could not be submitted.'; }).finally(function() { $scope.loading = false; });
+    };
 
     ApiService.get('/public/market-prices').then(function(res) {
         var feed = res.data || {};

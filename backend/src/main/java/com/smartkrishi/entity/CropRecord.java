@@ -40,6 +40,11 @@ public class CropRecord {
     @Column(nullable = false, length = 30)
     private String status = "GROWING"; // GROWING, HARVESTED, SOLD
 
+    @Column(nullable=false, columnDefinition="boolean default false")
+    private Boolean historicalEntry = false;
+
+    private LocalDateTime lockedAt;
+
     @Column(length = 30)
     private String growthStage;
 
@@ -71,6 +76,10 @@ public class CropRecord {
     public void setCultivatedAreaAcres(BigDecimal cultivatedAreaAcres) { this.cultivatedAreaAcres = cultivatedAreaAcres; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public Boolean getHistoricalEntry() { return Boolean.TRUE.equals(historicalEntry); }
+    public void setHistoricalEntry(Boolean historicalEntry) { this.historicalEntry = Boolean.TRUE.equals(historicalEntry); }
+    public LocalDateTime getLockedAt() { return lockedAt; }
+    public void setLockedAt(LocalDateTime lockedAt) { this.lockedAt = lockedAt; }
     public String getGrowthStage() { return growthStage; }
     public void setGrowthStage(String growthStage) { this.growthStage = growthStage; }
     public String getNotes() { return notes; }

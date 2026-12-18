@@ -1,0 +1,40 @@
+<section class="page-intro">
+  <div class="eyebrow">VERIFIED MARKET DATA</div><h1 class="page-title">Market & MSP Manager</h1>
+  <p>Review official AGMARKNET observations and manage staff-verified local rates with their stated source.</p>
+</section>
+<div class="alert alert-danger" ng-if="error">{{error}}</div><div class="alert alert-success" ng-if="message">{{message}}</div>
+
+<section class="dashboard-panel mb-4">
+  <div class="panel-heading"><div><h2>Add a sourced mandi / MSP entry</h2><p>Enter actual official prices only. Each entry is attributed to staff and recorded in the audit log.</p></div></div>
+  <form ng-submit="createMandiPrice()"><div class="row g-2">
+    <div class="col-md-2"><label class="form-label small">Price type</label><select class="form-select" ng-model="mandiForm.priceType"><option value="MANDI">Mandi observation</option><option value="MSP">MSP reference</option></select></div>
+    <div class="col-md-2"><label class="form-label small">State</label><input class="form-control" ng-model="mandiForm.state" required></div>
+    <div class="col-md-2"><label class="form-label small">District</label><input class="form-control" ng-model="mandiForm.district" required></div>
+    <div class="col-md-2"><label class="form-label small">Market</label><input class="form-control" ng-model="mandiForm.market" placeholder="APMC / MSP schedule" required></div>
+    <div class="col-md-2"><label class="form-label small">Commodity</label><input class="form-control" ng-model="mandiForm.commodity" required></div>
+    <div class="col-md-2"><label class="form-label small">Variety</label><input class="form-control" ng-model="mandiForm.variety"></div>
+    <div class="col-md-2"><label class="form-label small">Minimum ₹</label><input type="number" min="0" step="0.01" class="form-control" ng-model="mandiForm.minPrice" required></div>
+    <div class="col-md-2"><label class="form-label small">Modal ₹</label><input type="number" min="0" step="0.01" class="form-control" ng-model="mandiForm.modalPrice" required></div>
+    <div class="col-md-2"><label class="form-label small">Maximum ₹</label><input type="number" min="0" step="0.01" class="form-control" ng-model="mandiForm.maxPrice" required></div>
+    <div class="col-md-2"><label class="form-label small">Date</label><input type="date" class="form-control" ng-model="mandiForm.priceDate" required></div>
+    <div class="col-md-2"><label class="form-label small">Unit</label><select class="form-select" ng-model="mandiForm.unit"><option>INR/quintal</option><option>INR/kg</option><option>INR/tonne</option></select></div>
+    <div class="col-md-3"><label class="form-label small">Source name</label><input class="form-control" ng-model="mandiForm.sourceName" placeholder="Official notice / bulletin" required></div>
+    <div class="col-md-5"><label class="form-label small">Source URL (optional)</label><input type="url" class="form-control" ng-model="mandiForm.sourceUrl"></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-sk w-100">Save sourced price</button></div>
+  </div></form>
+</section>
+
+<section class="dashboard-panel mb-4"><div class="panel-heading"><div><h2>Staff-verified rate records</h2><p>Historical and active observations. Hiding a row keeps its audit history.</p></div></div>
+  <div class="table-responsive"><table class="table align-middle small"><thead><tr><th>Date / type</th><th>Commodity</th><th>Market / district</th><th>Min / modal / max</th><th>Source</th><th>Visibility</th></tr></thead><tbody>
+    <tr ng-repeat="p in mandiPrices"><td>{{p.priceDate}}<small class="d-block">{{p.priceType==='MSP'?'MSP reference':'Mandi observation'}}</small></td><td>{{p.commodity}}<small class="d-block">{{p.variety}}</small></td><td>{{p.market}} · {{p.district}}, {{p.state}}</td><td>₹{{p.minPrice}} / ₹{{p.modalPrice}} / ₹{{p.maxPrice}} {{p.unit}}</td><td>{{p.sourceName}}<small class="d-block" ng-if="p.sourceUrl"><a ng-href="{{p.sourceUrl}}" target="_blank" rel="noopener">View source</a></small></td><td><button class="btn btn-sm" ng-class="p.active?'btn-outline-secondary':'btn-outline-success'" ng-click="toggleMandiPrice(p)">{{p.active?'Hide':'Publish'}}</button></td></tr>
+    <tr ng-if="!mandiPrices.length"><td colspan="6" class="text-center text-muted">No staff-verified rates saved.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="dashboard-panel mb-4"><div class="panel-heading"><div><h2>Official AGMARKNET feed</h2><p>Source configuration is managed in protected Render environment settings.</p></div><span class="badge" ng-class="marketData.available?'text-bg-success':'text-bg-warning'">{{marketData.available?'Connected':'Not configured'}}</span></div>
+  <p>{{marketData.message}}</p><a class="btn btn-outline-success" href="https://data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi" target="_blank" rel="noopener">Open AGMARKNET dataset</a><p class="small text-muted mt-3 mb-0">Set DATA_GOV_IN_API_KEY only after the dataset API is enabled. Never paste keys into this form or public source code.</p>
+</section>
+<section class="dashboard-panel"><div class="panel-heading"><div><h2>Official feed observations</h2><p>Provider records only; no sample prices are inserted.</p></div></div>
+  <div class="public-filter-grid mb-3"><label>State<input class="form-control" ng-model="marketFilter.state"></label><label>District<input class="form-control" ng-model="marketFilter.district"></label><label>Commodity<input class="form-control" ng-model="marketFilter.commodity"></label><button class="btn btn-sk align-self-end" ng-click="loadAdminMarket()">Apply filters</button></div>
+  <div class="table-responsive" ng-if="marketData.records.length"><table class="table align-middle"><thead><tr><th>Date</th><th>Commodity</th><th>Market</th><th>District / State</th><th>Min</th><th>Modal</th><th>Max</th></tr></thead><tbody><tr ng-repeat="r in marketData.records"><td>{{r.arrival_date}}</td><td>{{r.commodity}}</td><td>{{r.market}}</td><td>{{r.district}}, {{r.state}}</td><td>₹{{r.min_price}}</td><td>₹{{r.modal_price}}</td><td>₹{{r.max_price}}</td></tr></tbody></table></div><div class="market-empty" ng-if="!marketData.records.length">No official price rows are available for these filters.</div>
+</section>

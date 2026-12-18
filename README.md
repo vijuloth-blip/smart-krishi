@@ -26,4 +26,15 @@ Set `SMARTKRISHI_ADMIN_EMAIL` and `SMARTKRISHI_ADMIN_PASSWORD` in the backend en
 
 ## Provider connections
 
-Public Market Trends and Next-Season Crop Guide pages are available without sign-in. Private farmer records and the admin dashboard remain protected. To request daily market observations from the Government of India dataset, configure `DATA_GOV_IN_API_KEY` in the backend/Render service after the dataset API is enabled for your account. Historical price trends, local weather and pest alerts, government scheme updates, SMS/OTP, multilingual content, receipt storage, and offline edit synchronization still need their providers configured. The interface labels unavailable feeds and does not present sample figures as live data.
+The farmer portal contains Market & Mandi Trends and next-season crop guidance. Daily government prices require `DATA_GOV_IN_API_KEY` in the Render service after the dataset API is enabled. Advisory and local price records are published by authorized staff with source details; the interface does not insert sample prices or weather alerts.
+# Sign-in and data provider setup
+
+The farmer portal supports email OTP and SMS/WhatsApp OTP. Staff sign-in requires their password plus one of those OTP channels. Configure delivery secrets in the Render service environment; do not commit them to GitHub.
+
+Email delivery variables: `SMTP_HOST`, `SMTP_PORT` (usually `587`), `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_AUTH=true`, `SMTP_STARTTLS=true`, and `SMARTKRISHI_MAIL_FROM`.
+
+SMS/WhatsApp delivery variables: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_VERIFY_SERVICE_SID`. Enable the selected channels in the Twilio Verify service. Phone numbers should include country code (for example, `+91...`).
+
+Market rates are shown only when the enabled AGMARKNET/data.gov.in API is configured using `DATA_GOV_IN_API_KEY`. Without the key, the market page says the feed is unavailable and does not insert sample prices. Advisories are published by authorized staff; crop guidance is labelled indicative and is not a live weather forecast.
+
+The bootstrap administrator is provisioned from `SMARTKRISHI_ADMIN_EMAIL`, `SMARTKRISHI_ADMIN_PASSWORD`, and optionally `SMARTKRISHI_ADMIN_EMPLOYEE_ID` / `SMARTKRISHI_ADMIN_PHONE`. Use a new strong password and rotate any password previously exposed in logs or screenshots.

@@ -6,6 +6,7 @@ import com.smartkrishi.service.AuthTokenService;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @RestController
@@ -62,6 +63,8 @@ public class CropController {
             item.put("expectedHarvestDate", c.getExpectedHarvestDate());
             item.put("cultivatedAreaAcres", c.getCultivatedAreaAcres());
             item.put("status", c.getStatus());
+            item.put("historicalEntry", c.getHistoricalEntry());
+            item.put("lockedAt", c.getLockedAt());
             item.put("growthStage", c.getGrowthStage());
             item.put("notes", c.getNotes());
             item.put("totalExpense", totalExpense);
@@ -93,7 +96,9 @@ public class CropController {
             crop.setExpectedHarvestDate(LocalDate.parse(String.valueOf(req.get("expectedHarvestDate"))));
         }
         crop.setCultivatedAreaAcres(new BigDecimal(String.valueOf(req.get("cultivatedAreaAcres"))));
-        crop.setStatus(String.valueOf(req.getOrDefault("status", "GROWING")));
+        crop.setStatus(validateStatus(String.valueOf(req.getOrDefault("status", "GROWING"))));
+        crop.setHistoricalEntry(crop.getSowingDate().isBefore(LocalDate.now()));
+        if ("ARCHIVED".equals(crop.getStatus())) crop.setLockedAt(LocalDateTime.now());
         crop.setGrowthStage(String.valueOf(req.getOrDefault("growthStage", "")));
         crop.setNotes(String.valueOf(req.getOrDefault("notes", "")));
 
@@ -113,6 +118,8 @@ public class CropController {
         if (!crop.getFarmer().getId().equals(farmer.getId())) {
             throw new SecurityException("Access denied.");
         }
+        if (crop.getLockedAt() != null || "ARCHIVED".equalsIgnoreCase(crop.getStatus()))
+            throw new IllegalArgumentException("This archived record is locked. Submit a past-record correction request for staff review.");
         if (req.get("farmId") != null) {
             Long farmId = Long.valueOf(String.valueOf(req.get("farmId")));
             Farm farm = farmRepository.findById(farmId)
@@ -131,7 +138,11 @@ public class CropController {
         if (req.get("cultivatedAreaAcres") != null) {
             crop.setCultivatedAreaAcres(new BigDecimal(String.valueOf(req.get("cultivatedAreaAcres"))));
         }
-        crop.setStatus(String.valueOf(req.getOrDefault("status", crop.getStatus())));
+        String nextStatus=validateStatus(String.valueOf(req.getOrDefault("status", crop.getStatus())));
+        if(!canAdvance(crop.getStatus(),nextStatus))throw new IllegalArgumentException("Crop status follows the lifecycle: Planned → Sown/Active → Growing → Harvested → Sold/Settled → Archived.");
+        crop.setStatus(nextStatus);
+        if (req.get("sowingDate") != null) crop.setHistoricalEntry(crop.getSowingDate().isBefore(LocalDate.now()));
+        if ("ARCHIVED".equals(nextStatus)) crop.setLockedAt(LocalDateTime.now());
         crop.setGrowthStage(String.valueOf(req.getOrDefault("growthStage", crop.getGrowthStage() == null ? "" : crop.getGrowthStage())));
         crop.setNotes(String.valueOf(req.getOrDefault("notes", crop.getNotes())));
         return cropRecordRepository.save(crop);
@@ -145,7 +156,21 @@ public class CropController {
         if (!crop.getFarmer().getId().equals(farmer.getId())) {
             throw new SecurityException("Access denied.");
         }
+        if (crop.getLockedAt() != null || "ARCHIVED".equalsIgnoreCase(crop.getStatus()))
+            throw new IllegalArgumentException("Archived records are locked and cannot be deleted. Submit a past-record correction request if needed.");
         cropRecordRepository.delete(crop);
         return Map.of("message", "Crop record deleted successfully");
+    }
+
+    private String validateStatus(String status) {
+        String value=status==null?"":status.trim().toUpperCase(Locale.ROOT);
+        if(!Set.of("PLANNED","SOWN_ACTIVE","GROWING","HARVESTED","SOLD_SETTLED","ARCHIVED","SOLD").contains(value))
+            throw new IllegalArgumentException("Choose a valid crop lifecycle status.");
+        return "SOLD".equals(value)?"SOLD_SETTLED":value;
+    }
+
+    private boolean canAdvance(String current,String next){
+        String value=current==null?"GROWING":current.toUpperCase(Locale.ROOT);if("SOLD".equals(value))value="SOLD_SETTLED";if(value.equals(next))return true;
+        return switch(value){case "PLANNED"->"SOWN_ACTIVE".equals(next);case "SOWN_ACTIVE"->"GROWING".equals(next);case "GROWING"->"HARVESTED".equals(next);case "HARVESTED"->"SOLD_SETTLED".equals(next);case "SOLD_SETTLED"->"ARCHIVED".equals(next);default->false;};
     }
 }

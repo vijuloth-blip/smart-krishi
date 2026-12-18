@@ -7,6 +7,7 @@ app.controller('MarketController', ['$scope', '$rootScope', 'ApiService', functi
     $scope.cropGuide = { ideas: [], season: '', basis: '' };
     $scope.loadingMarket = false;
     $scope.loadingGuide = false;
+    $scope.staffVerifiedPrices = [];
     $scope.states = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
 
     $scope.loadPrices = function() {
@@ -15,6 +16,7 @@ app.controller('MarketController', ['$scope', '$rootScope', 'ApiService', functi
         if ($scope.marketState) params.push('state=' + encodeURIComponent($scope.marketState));
         if ($scope.marketDistrict) params.push('district=' + encodeURIComponent($scope.marketDistrict));
         if ($scope.marketCrop) params.push('commodity=' + encodeURIComponent($scope.marketCrop));
+        ApiService.get('/farmer/market/verified-prices' + (params.length ? '?' + params.join('&') : '')).then(function(res) { $scope.staffVerifiedPrices = res.data || []; }, function() { $scope.staffVerifiedPrices = []; });
         ApiService.get('/public/market-prices' + (params.length ? '?' + params.join('&') : '')).then(function(res) {
             $scope.marketData = res.data || $scope.marketData;
         }, function() {

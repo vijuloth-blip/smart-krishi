@@ -25,6 +25,7 @@ public class DataSeeder implements CommandLineRunner {
     private final String adminPassword;
     private final String adminName;
     private final String adminPhone;
+    private final String adminEmployeeId;
 
     public DataSeeder(ExpenseCategoryRepository categoryRepository,
                       CropMasterRepository cropMasterRepository,
@@ -34,7 +35,8 @@ public class DataSeeder implements CommandLineRunner {
                       @Value("${SMARTKRISHI_ADMIN_EMAIL:}") String adminEmail,
                       @Value("${SMARTKRISHI_ADMIN_PASSWORD:}") String adminPassword,
                       @Value("${SMARTKRISHI_ADMIN_NAME:Platform Administrator}") String adminName,
-                      @Value("${SMARTKRISHI_ADMIN_PHONE:0000000000}") String adminPhone) {
+                      @Value("${SMARTKRISHI_ADMIN_PHONE:}") String adminPhone,
+                      @Value("${SMARTKRISHI_ADMIN_EMPLOYEE_ID:}") String adminEmployeeId) {
         this.categoryRepository = categoryRepository;
         this.cropMasterRepository = cropMasterRepository;
         this.userRepository = userRepository;
@@ -44,6 +46,7 @@ public class DataSeeder implements CommandLineRunner {
         this.adminPassword = adminPassword;
         this.adminName = adminName;
         this.adminPhone = adminPhone;
+        this.adminEmployeeId = adminEmployeeId;
     }
 
     @Override
@@ -100,10 +103,6 @@ public class DataSeeder implements CommandLineRunner {
             throw new IllegalStateException("SMARTKRISHI_ADMIN_PASSWORD must be at least 12 characters.");
         }
 
-        // Remove historical successful admin sign-in records while the explicit
-        // bootstrap credentials are supplied. Failed login attempts are never stored.
-        activityLogRepository.deleteByUserRoleIgnoreCaseAndActionTypeIgnoreCase("ADMIN", "LOGIN");
-
         User existing = userRepository.findByEmailIgnoreCase(email).orElse(null);
         if (existing != null) {
             if (!"ADMIN".equalsIgnoreCase(existing.getRole())) {
@@ -115,6 +114,7 @@ public class DataSeeder implements CommandLineRunner {
             existing.setPasswordHash(passwordEncoder.encode(password));
             existing.setActive(true);
             existing.setDeleted(false);
+            if (adminEmployeeId != null && !adminEmployeeId.isBlank()) existing.setEmployeeId(adminEmployeeId.trim());
             userRepository.save(existing);
             return;
         }
@@ -122,7 +122,8 @@ public class DataSeeder implements CommandLineRunner {
         User admin = new User();
         admin.setFullName(adminName == null || adminName.isBlank() ? "Platform Administrator" : adminName.trim());
         admin.setEmail(email);
-        admin.setPhone(adminPhone == null || adminPhone.isBlank() ? "0000000000" : adminPhone.trim());
+        admin.setPhone(adminPhone == null ? "" : adminPhone.trim());
+        if (adminEmployeeId != null && !adminEmployeeId.isBlank()) admin.setEmployeeId(adminEmployeeId.trim());
         admin.setPasswordHash(passwordEncoder.encode(password));
         admin.setRole("ADMIN");
         admin.setActive(true);

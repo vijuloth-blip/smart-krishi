@@ -2,7 +2,7 @@ app.controller('CropController', ['$scope', 'ApiService', function($scope, ApiSe
     $scope.crops = [];
     $scope.farms = [];
     $scope.catalog = [];
-    $scope.form = { season: 'Kharif', status: 'GROWING', growthStage: 'Sowing' };
+    $scope.form = { season: 'Kharif', status: 'PLANNED', growthStage: 'Sowing' };
     $scope.editingId = null;
     $scope.message = '';
     $scope.error = '';
@@ -78,7 +78,7 @@ app.controller('CropController', ['$scope', 'ApiService', function($scope, ApiSe
             sowingDate: toIsoDate($scope.form.sowingDate),
             expectedHarvestDate: toIsoDate($scope.form.expectedHarvestDate),
             cultivatedAreaAcres: $scope.form.cultivatedAreaAcres,
-            status: $scope.form.status || 'GROWING',
+            status: $scope.form.status || 'PLANNED',
             growthStage: $scope.form.growthStage || '',
             notes: $scope.form.notes || ''
         };
@@ -126,6 +126,6 @@ app.controller('CropController', ['$scope', 'ApiService', function($scope, ApiSe
 
     $scope.resetForm = function() {
         $scope.editingId = null;
-        $scope.form = { season: 'Kharif', status: 'GROWING', growthStage: 'Sowing' };
+        $scope.form = { season: 'Kharif', status: 'PLANNED', growthStage: 'Sowing' };
     };
 }]);

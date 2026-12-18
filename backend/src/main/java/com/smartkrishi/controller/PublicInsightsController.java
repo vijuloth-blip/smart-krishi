@@ -76,8 +76,8 @@ public class PublicInsightsController {
     public Map<String, Object> cropGuide(@RequestParam(required = false) String state,
                                          @RequestParam(required = false) String soil) {
         int month = LocalDate.now(ZoneId.of("Asia/Kolkata")).getMonthValue();
-        String season = month >= 3 && month <= 5 ? "Kharif"
-                : month >= 6 && month <= 9 ? "Rabi" : "Zaid";
+        String season = month >= 6 && month <= 9 ? "Kharif"
+                : (month >= 10 || month <= 2) ? "Rabi" : "Zaid";
         String region = state == null || state.isBlank() ? "India" : state.trim();
         String soilType = soil == null || soil.isBlank() ? "Any soil" : soil.trim();
         List<Map<String, String>> ideas = ideasFor(region, season, soilType);

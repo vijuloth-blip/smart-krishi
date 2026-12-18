@@ -29,7 +29,7 @@
                 <div class="mb-3"><label class="form-label small">Buyer / APMC Mandi</label><input class="form-control form-control-sm" ng-model="form.buyerOrMandi" placeholder="e.g., Tumakuru APMC"></div>
                 <div class="row g-2 mb-3">
                     <div class="col-6"><label class="form-label small">Grade / Quality</label><input class="form-control form-control-sm" ng-model="form.qualityGrade" placeholder="e.g., FAQ / Grade A"></div>
-                    <div class="col-6"><label class="form-label small">Payment Status</label><select class="form-select form-select-sm" ng-model="form.paymentStatus"><option value="PENDING">Pending</option><option value="PARTIAL">Partial</option><option value="RECEIVED">Received</option></select></div>
+                    <div class="col-6"><label class="form-label small">Payment Status</label><select class="form-select form-select-sm" ng-model="form.paymentStatus"><option value="PENDING">Pending</option><option value="PARTIAL">Partial</option><option value="INSURANCE_CLAIM">Insurance claim</option><option value="SETTLED">Fully settled</option></select></div>
                 </div>
                 <button class="btn btn-sk btn-sm w-100">Record Sale</button>
             </form>
@@ -41,7 +41,7 @@
                 <div class="d-flex flex-wrap gap-2">
                     <select class="form-select form-select-sm w-auto" ng-model="cropFilter"><option value="">All Crops</option><option ng-repeat="c in crops" value="{{c.id}}">{{c.cropName}}</option></select>
                     <select class="form-select form-select-sm w-auto" ng-model="yearFilter"><option value="">All Years</option><option ng-repeat="y in years" value="{{y}}">{{y}}</option></select>
-                    <select class="form-select form-select-sm w-auto" ng-model="paymentFilter"><option value="">All Payments</option><option value="PENDING">Pending</option><option value="PARTIAL">Partial</option><option value="RECEIVED">Received</option></select>
+                    <select class="form-select form-select-sm w-auto" ng-model="paymentFilter"><option value="">All Payments</option><option value="PENDING">Pending</option><option value="PARTIAL">Partial</option><option value="INSURANCE_CLAIM">Insurance claim</option><option value="SETTLED">Fully settled</option></select>
                     <div class="input-group input-group-sm search-box">
                         <span class="input-group-text"><i class="bi bi-search"></i></span>
                         <input type="text" class="form-control" ng-model="searchText" placeholder="Search buyer, grade, date...">
@@ -63,7 +63,7 @@
                             <td>₹ {{s.pricePerUnit | number:2}}</td>
                             <td class="fw-bold text-success">₹ {{s.totalAmount | number:2}}</td>
                             <td>{{s.buyerOrMandi}}</td>
-                            <td><select class="form-select form-select-sm" ng-model="s.paymentStatus" ng-change="updatePaymentStatus(s)" aria-label="Sale payment status"><option value="PENDING">Pending</option><option value="PARTIAL">Partial</option><option value="RECEIVED">Received</option></select></td>
+                            <td><select class="form-select form-select-sm" ng-model="s.paymentStatus" ng-change="updatePaymentStatus(s)" aria-label="Sale payment status"><option value="PENDING">Pending</option><option value="PARTIAL">Partial</option><option value="INSURANCE_CLAIM">Insurance claim</option><option value="SETTLED">Fully settled</option></select></td>
                             <td><button class="btn btn-outline-danger btn-sm py-0" ng-click="deleteSale(s.id)"><i class="bi bi-trash"></i></button></td>
                         </tr>
                         <tr ng-if="(sales | filter:filterSale).length === 0">

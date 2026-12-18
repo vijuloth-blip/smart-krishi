@@ -99,8 +99,9 @@ public class CropSaleController {
 
     private String validPaymentStatus(Object value, String fallback) {
         String status = value == null ? fallback : String.valueOf(value).trim().toUpperCase();
-        if (!List.of("PENDING", "PARTIAL", "RECEIVED").contains(status)) {
-            throw new IllegalArgumentException("Payment status must be Pending, Partial, or Received.");
+        if("RECEIVED".equals(status))status="SETTLED";
+        if (!List.of("PENDING", "PARTIAL", "INSURANCE_CLAIM", "SETTLED").contains(status)) {
+            throw new IllegalArgumentException("Payment status must be Pending, Partial, Insurance Claim, or Settled.");
         }
         return status;
     }

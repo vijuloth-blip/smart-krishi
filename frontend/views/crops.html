@@ -13,9 +13,7 @@
         </select>
         <select class="form-select form-select-sm w-auto" ng-model="statusFilter">
             <option value="">All Status</option>
-            <option value="GROWING">GROWING</option>
-            <option value="HARVESTED">HARVESTED</option>
-            <option value="SOLD">SOLD</option>
+            <option value="PLANNED">PLANNED</option><option value="SOWN_ACTIVE">SOWN / ACTIVE</option><option value="GROWING">GROWING</option><option value="HARVESTED">HARVESTED</option><option value="SOLD_SETTLED">SOLD / SETTLED</option><option value="ARCHIVED">ARCHIVED</option>
         </select>
         <div class="input-group input-group-sm search-box">
             <span class="input-group-text"><i class="bi bi-search"></i></span>
@@ -56,7 +54,7 @@
                     <div class="col-6"><label class="form-label small">Area (Acres) *</label><input type="number" step="0.01" class="form-control form-control-sm" ng-model="form.cultivatedAreaAcres" required></div>
                     <div class="col-6">
                         <label class="form-label small">Status</label>
-                        <select class="form-select form-select-sm" ng-model="form.status"><option>GROWING</option><option>HARVESTED</option><option>SOLD</option></select>
+                        <select class="form-select form-select-sm" ng-model="form.status"><option>PLANNED</option><option>SOWN_ACTIVE</option><option>GROWING</option><option>HARVESTED</option><option>SOLD_SETTLED</option><option>ARCHIVED</option></select>
                     </div>
                 </div>
                 <div class="mb-2">
@@ -88,10 +86,10 @@
                             <td class="text-primary">₹ {{c.totalIncome | number:0}}</td>
                             <td ng-class="c.profitLoss >= 0 ? 'profit-text' : 'loss-text'">₹ {{c.profitLoss | number:0}}</td>
                             <td>{{c.growthStage || '—'}}</td>
-                            <td><span class="badge bg-secondary">{{c.status}}</span></td>
+                            <td><span class="badge bg-secondary">{{c.status}}</span><small class="d-block text-warning" ng-if="c.historicalEntry">Historical entry</small><small class="d-block text-muted" ng-if="c.lockedAt">Locked {{c.lockedAt | date:'shortDate'}}</small></td>
                             <td>
-                                <button class="btn btn-outline-primary btn-sm py-0" ng-click="editCrop(c)"><i class="bi bi-pencil"></i></button>
-                                <button class="btn btn-outline-danger btn-sm py-0" ng-click="deleteCrop(c.id)"><i class="bi bi-trash"></i></button>
+                                <button class="btn btn-outline-primary btn-sm py-0" ng-if="!c.lockedAt && c.status!=='ARCHIVED'" ng-click="editCrop(c)"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-outline-danger btn-sm py-0" ng-if="!c.lockedAt && c.status!=='ARCHIVED'" ng-click="deleteCrop(c.id)"><i class="bi bi-trash"></i></button>
                             </td>
                         </tr>
                         <tr ng-if="(crops | filter:filterCrop).length === 0">

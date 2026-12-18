@@ -27,6 +27,12 @@ public class User {
     @Column(nullable = false, length = 20)
     private String role; // FARMER or ADMIN
 
+    @Column(unique = true, length = 40)
+    private String employeeId;
+
+    @Column(nullable = false, length = 24, columnDefinition = "varchar(24) default 'PENDING'")
+    private String kycStatus = "PENDING";
+
     @Column(length = 100)
     private String village;
 
@@ -61,6 +67,10 @@ public class User {
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+    public String getEmployeeId() { return employeeId; }
+    public void setEmployeeId(String employeeId) { this.employeeId = employeeId; }
+    public String getKycStatus() { return kycStatus == null ? "PENDING" : kycStatus; }
+    public void setKycStatus(String kycStatus) { this.kycStatus = kycStatus; }
     public String getVillage() { return village; }
     public void setVillage(String village) { this.village = village; }
     public String getDistrict() { return district; }

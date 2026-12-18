@@ -72,7 +72,7 @@ public class CropSale {
     public void setBuyerOrMandi(String buyerOrMandi) { this.buyerOrMandi = buyerOrMandi; }
     public String getQualityGrade() { return qualityGrade; }
     public void setQualityGrade(String qualityGrade) { this.qualityGrade = qualityGrade; }
-    public String getPaymentStatus() { return paymentStatus == null ? "PENDING" : paymentStatus; }
+    public String getPaymentStatus() { String value=paymentStatus == null ? "PENDING" : paymentStatus; return "RECEIVED".equalsIgnoreCase(value)?"SETTLED":value; }
     public void setPaymentStatus(String paymentStatus) { this.paymentStatus = paymentStatus; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
