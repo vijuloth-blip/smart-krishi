@@ -21,7 +21,6 @@
             <a href="#!/farmer/dashboard" ng-class="{active: isActive('/farmer/dashboard')}"><i class="bi bi-house-door"></i>Dashboard (Home)</a>
             <a href="#!/farmer/crops" ng-class="{active: isActive('/farmer/crops') || isActive('/farmer/profile')}"><i class="bi bi-journal-richtext"></i>My Crops & Plots</a>
             <a href="#!/farmer/expenses" ng-class="{active: isFinanceActive() && !isActive('/farmer/reports')}"><i class="bi bi-cash-coin"></i>Expense & Revenue Ledger</a>
-            <a href="#!/farmer/market" ng-class="{active: isActive('/farmer/market')}"><i class="bi bi-shop-window"></i>Market & Mandi Trends</a>
             <a href="#!/farmer/reports" ng-class="{active: isActive('/farmer/reports')}"><i class="bi bi-bar-chart-line"></i>Past Records & Reports</a>
             <a href="#!/farmer/schemes" ng-class="{active: isActive('/farmer/schemes')}"><i class="bi bi-bell"></i>Schemes & Alerts</a>
             <a href="#!/farmer/profile" ng-class="{active: isActive('/farmer/profile')}"><i class="bi bi-person-gear"></i>Profile & Support</a>
@@ -72,7 +71,6 @@
         <a href="#!/farmer/dashboard" ng-class="{active: isActive('/farmer/dashboard')}"><i class="bi bi-house-door"></i><span>Home</span></a>
         <a href="#!/farmer/crops" ng-class="{active: isActive('/farmer/crops')}"><i class="bi bi-flower2"></i><span>Crops</span></a>
         <a href="#!/farmer/expenses" ng-class="{active: isFinanceActive() && !isActive('/farmer/reports')}"><i class="bi bi-receipt"></i><span>Ledger</span></a>
-        <a href="#!/farmer/market" ng-class="{active: isActive('/farmer/market')}"><i class="bi bi-shop"></i><span>Market</span></a>
         <button class="mobile-more-toggle" type="button" ng-click="mobileMoreOpen = !mobileMoreOpen" ng-attr-aria-expanded="{{!!mobileMoreOpen}}" aria-label="More farmer pages"><i class="bi bi-three-dots"></i><span>More</span></button>
         <div class="mobile-more-menu" ng-if="mobileMoreOpen">
             <a href="#!/farmer/reports" ng-click="mobileMoreOpen = false"><i class="bi bi-bar-chart-line"></i>Past Records & Reports</a>
