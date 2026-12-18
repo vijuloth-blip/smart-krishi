@@ -1,12 +1,19 @@
 <main class="auth-portal" ng-class="portal === 'ADMIN' ? 'staff-portal' : 'farmer-portal'">
-    <section class="auth-story" ng-if="portal === 'FARMER'">
+    <section class="auth-story" ng-class="portal === 'ADMIN' ? 'admin-auth-story' : 'farmer-auth-story'">
         <a class="auth-brand" href="#!/login"><img src="assets/smart-krishi-mark.png" alt=""><span>SMART KRISHI</span></a>
-        <div class="auth-story-copy"><span class="auth-kicker">FARMER SERVICES</span><h1>Know your farm.<br>Grow with confidence.</h1><p>Keep crop records, track expenses, review verified mandi prices and receive local farming updates.</p></div>
-        <div class="auth-story-foot">A simple digital companion for Indian farmers</div>
+        <div class="auth-story-copy" ng-if="portal === 'FARMER'"><span class="auth-kicker">FARMER SERVICES</span><h1>Know your farm.<br>Grow with confidence.</h1><p>Keep crop records, track expenses, review verified mandi prices and receive local farming updates.</p></div>
+        <div class="auth-story-copy" ng-if="portal === 'ADMIN'"><span class="auth-kicker">ADMINISTRATION</span><h1>One clear view<br>of your operations.</h1><p>Manage farmer access, review submissions, publish verified market rates and coordinate field advisories from one secure workspace.</p><div class="auth-feature-list"><span><i class="bi bi-people"></i> Farmer directory</span><span><i class="bi bi-shop"></i> Market rate review</span><span><i class="bi bi-shield-check"></i> Roles and audit controls</span></div></div>
+        <div class="auth-story-foot">A simple digital companion for Indian agriculture</div>
     </section>
     <section class="auth-panel-wrap">
         <div class="auth-panel">
-            <div class="auth-mobile-brand" ng-if="portal === 'FARMER'"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</div>
+            <div class="auth-mobile-brand"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</div>
+            <nav class="auth-social-actions" aria-label="Smart Krishi social and sharing links">
+                <a class="social-action" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="bi bi-instagram"></i></a>
+                <a class="social-action" href="https://wa.me/?text=Explore%20Smart%20Krishi%20for%20farm%20management%20and%20market%20updates%3A%20https%3A%2F%2Fnamma-raitha-zspv.onrender.com" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp" title="Share on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                <button class="social-action" type="button" ng-click="shareSmartKrishi()" aria-label="Share Smart Krishi" title="Share Smart Krishi"><i class="bi bi-share"></i></button>
+            </nav>
+            <p class="share-feedback" ng-if="shareMessage" role="status">{{shareMessage}}</p>
             <div class="auth-panel-top"><span class="auth-kicker">{{portal === 'ADMIN' ? 'STAFF ACCESS' : 'WELCOME BACK'}}</span><label class="language-select">Language <select ng-model="language"><option value="English">English</option><option value="Hindi">हिन्दी</option><option value="Kannada">ಕನ್ನಡ</option></select></label></div>
             <h2>{{t(portal === 'ADMIN' ? 'adminTitle' : 'farmerTitle')}}</h2>
             <p class="auth-lead">Sign in with your email address and password.</p>

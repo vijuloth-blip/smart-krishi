@@ -68,6 +68,32 @@ function($scope, $rootScope, $location, ApiService) {
         return ['/farmer/expenses', '/farmer/sales'].indexOf($location.path()) !== -1;
     };
 
+    $scope.shareSmartKrishi = function() {
+        var shareData = {
+            title: 'Smart Krishi',
+            text: 'Explore Smart Krishi for farm management, mandi information and seasonal crop guidance.',
+            url: 'https://namma-raitha-zspv.onrender.com'
+        };
+        $scope.shareMessage = '';
+        if (navigator.share) {
+            navigator.share(shareData).catch(function(error) {
+                if (error && error.name !== 'AbortError') {
+                    $scope.$applyAsync(function() { $scope.shareMessage = 'Sharing is unavailable on this device.'; });
+                }
+            });
+            return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareData.text + ' ' + shareData.url).then(function() {
+                $scope.$applyAsync(function() { $scope.shareMessage = 'Smart Krishi link copied.'; });
+            }).catch(function() {
+                window.open('https://wa.me/?text=' + encodeURIComponent(shareData.text + ' ' + shareData.url), '_blank', 'noopener');
+            });
+            return;
+        }
+        window.open('https://wa.me/?text=' + encodeURIComponent(shareData.text + ' ' + shareData.url), '_blank', 'noopener');
+    };
+
     $scope.logout = function() {
         ApiService.post('/auth/logout', {}).finally(function() {
             localStorage.removeItem('sk_token');
