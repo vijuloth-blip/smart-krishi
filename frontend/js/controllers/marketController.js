@@ -16,6 +16,7 @@ app.controller('MarketController', ['$scope', '$rootScope', 'ApiService', functi
     $scope.locationError = '';
     $scope.locationLoading = false;
     $scope.isKarnataka = false;
+    $scope.showHobli = false;
     $scope.soilType = '';
     $scope.marketData = { records: [], available: false, configured: false, message: 'Loading official market data…' };
     $scope.cropGuide = { ideas: [], season: '', basis: '' };
@@ -23,14 +24,26 @@ app.controller('MarketController', ['$scope', '$rootScope', 'ApiService', functi
     $scope.loadingGuide = false;
     $scope.staffVerifiedPrices = [];
 
-    function locationRequest(url, onSuccess) {
+    function locationRequest(url, onSuccess, onError) {
         $scope.locationLoading = true;
         $scope.locationError = '';
         ApiService.get(url).then(function(res) {
             onSuccess((res.data && res.data.data) || []);
         }, function() {
-            $scope.locationError = 'The location directory is unavailable right now. You can still search prices by state and district.';
+            if (onError) onError();
+            else $scope.locationError = 'The location directory is unavailable right now. You can still search prices by state and district.';
         }).finally(function() { $scope.locationLoading = false; });
+    }
+
+    function loadLgdVillages(message) {
+        $scope.showHobli = false;
+        $scope.locationHoblis = [];
+        if (!$scope.selectedLocationTaluk) return;
+        var url = '/public/locations/villages?subdistrict=' + encodeURIComponent($scope.selectedLocationTaluk.code);
+        locationRequest(url, function(rows) {
+            $scope.locationVillages = rows;
+            if (message) $scope.locationError = message;
+        });
     }
 
     function resetBelowState() {
@@ -43,6 +56,7 @@ app.controller('MarketController', ['$scope', '$rootScope', 'ApiService', functi
         $scope.selectedLocationHobli = null;
         $scope.selectedLocationVillage = null;
         $scope.locationPin = '';
+        $scope.showHobli = false;
         $scope.marketDistrict = '';
     }
 
@@ -51,8 +65,7 @@ app.controller('MarketController', ['$scope', '$rootScope', 'ApiService', functi
         $scope.marketState = $scope.selectedLocationState ? $scope.selectedLocationState.name : '';
         if (!$scope.selectedLocationState) return;
         $scope.isKarnataka = String($scope.selectedLocationState.code) === '29';
-        var url = $scope.isKarnataka ? '/public/locations/karnataka/districts'
-            : '/public/locations/districts?state=' + encodeURIComponent($scope.selectedLocationState.code);
+        var url = '/public/locations/districts?state=' + encodeURIComponent($scope.selectedLocationState.code);
         locationRequest(url, function(rows) {
             $scope.locationDistricts = rows;
             var savedDistrict = ($rootScope.currentUser && $rootScope.currentUser.district) || '';
@@ -73,11 +86,10 @@ app.controller('MarketController', ['$scope', '$rootScope', 'ApiService', functi
         $scope.selectedLocationHobli = null;
         $scope.selectedLocationVillage = null;
         $scope.locationPin = '';
+        $scope.showHobli = false;
         $scope.marketDistrict = $scope.selectedLocationDistrict ? $scope.selectedLocationDistrict.name : '';
         if (!$scope.selectedLocationDistrict) return;
-        var url = $scope.isKarnataka
-            ? '/public/locations/karnataka/taluks?district=' + encodeURIComponent($scope.selectedLocationDistrict.name)
-            : '/public/locations/subdistricts?district=' + encodeURIComponent($scope.selectedLocationDistrict.code);
+        var url = '/public/locations/subdistricts?district=' + encodeURIComponent($scope.selectedLocationDistrict.code);
         locationRequest(url, function(rows) { $scope.locationTaluks = rows; });
     };
 
@@ -87,15 +99,23 @@ app.controller('MarketController', ['$scope', '$rootScope', 'ApiService', functi
         $scope.selectedLocationHobli = null;
         $scope.selectedLocationVillage = null;
         $scope.locationPin = '';
+        $scope.showHobli = false;
         if (!$scope.selectedLocationTaluk) return;
         if ($scope.isKarnataka) {
             var url = '/public/locations/karnataka/hoblis?district=' + encodeURIComponent($scope.selectedLocationDistrict.name)
                 + '&taluk=' + encodeURIComponent($scope.selectedLocationTaluk.name);
-            locationRequest(url, function(rows) { $scope.locationHoblis = rows; });
-        } else {
-            locationRequest('/public/locations/villages?subdistrict=' + encodeURIComponent($scope.selectedLocationTaluk.code), function(rows) {
-                $scope.locationVillages = rows;
+            locationRequest(url, function(rows) {
+                if (rows.length) {
+                    $scope.locationHoblis = rows;
+                    $scope.showHobli = true;
+                } else {
+                    loadLgdVillages('Hobli names are unavailable for this taluk; showing its villages and PIN codes instead.');
+                }
+            }, function() {
+                loadLgdVillages('Hobli names are unavailable right now; showing villages and PIN codes by taluk.');
             });
+        } else {
+            loadLgdVillages();
         }
     };
 
@@ -103,11 +123,19 @@ app.controller('MarketController', ['$scope', '$rootScope', 'ApiService', functi
         $scope.locationVillages = [];
         $scope.selectedLocationVillage = null;
         $scope.locationPin = '';
-        if (!$scope.selectedLocationHobli) return;
+        if (!$scope.selectedLocationHobli) {
+            loadLgdVillages();
+            return;
+        }
         var url = '/public/locations/karnataka/villages?district=' + encodeURIComponent($scope.selectedLocationDistrict.name)
             + '&taluk=' + encodeURIComponent($scope.selectedLocationTaluk.name)
             + '&hobli=' + encodeURIComponent($scope.selectedLocationHobli.code);
-        locationRequest(url, function(rows) { $scope.locationVillages = rows; });
+        locationRequest(url, function(rows) {
+            if (rows.length) $scope.locationVillages = rows;
+            else loadLgdVillages('Village names for this hobli are unavailable; showing villages and PIN codes by taluk.');
+        }, function() {
+            loadLgdVillages('Village names for this hobli are unavailable right now; showing villages and PIN codes by taluk.');
+        });
     };
 
     $scope.selectMarketVillage = function() {

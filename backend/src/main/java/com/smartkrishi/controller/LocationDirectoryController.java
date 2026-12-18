@@ -28,6 +28,7 @@ import java.util.Map;
 public class LocationDirectoryController {
     private static final String LGD_API = "https://api.dharun.dev/v1/lgd";
     private static final String KARNATAKA_API = "https://mobservice.sujala3lri.karnataka.gov.in/api";
+    private static final String KARNATAKA_LGD_CODE = "29";
     private final RestClient client;
 
     public LocationDirectoryController() {
@@ -58,29 +59,18 @@ public class LocationDirectoryController {
     }
 
     @GetMapping("/karnataka/districts")
-    @SuppressWarnings("unchecked")
     public Map<String, Object> karnatakaDistricts() {
-        List<Map<String, Object>> raw = karnatakaList("/GetDistrict", Map.of("culture", "0"));
-        List<Map<String, Object>> districts = raw.stream().map(row -> {
-            Map<String, Object> item = new LinkedHashMap<>();
-            item.put("code", string(row.get("District_Code")));
-            item.put("name", string(row.get("District_Name")));
-            return item;
-        }).toList();
-        return directoryResult(districts, "Karnataka SUJALA / Government of Karnataka");
+        return lgd("/districts", Map.of("state", KARNATAKA_LGD_CODE));
     }
 
     @GetMapping("/karnataka/taluks")
     public Map<String, Object> karnatakaTaluks(@RequestParam String district) {
-        List<Map<String, Object>> raw = karnatakaList("/GetTaluk", Map.of("district", safeName(district), "culture", "0"));
-        List<Map<String, Object>> rows = nestedList(raw, "talukList");
-        List<Map<String, Object>> taluks = rows.stream().map(row -> {
-            Map<String, Object> item = new LinkedHashMap<>();
-            item.put("code", string(row.get("Taluk_Code")));
-            item.put("name", string(row.get("Taluk_Name")));
-            return item;
-        }).toList();
-        return directoryResult(taluks, "Karnataka SUJALA / Government of Karnataka");
+        String safeDistrict = safeName(district);
+        Map<String, Object> match = findByName(dataList(lgd("/districts", Map.of("state", KARNATAKA_LGD_CODE))), safeDistrict);
+        if (match == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select a valid Karnataka district.");
+        }
+        return lgd("/subdistricts", Map.of("district", string(match.get("code"))));
     }
 
     @GetMapping("/karnataka/hoblis")
