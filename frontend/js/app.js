@@ -68,30 +68,35 @@ function($scope, $rootScope, $location, ApiService) {
         return ['/farmer/expenses', '/farmer/sales'].indexOf($location.path()) !== -1;
     };
 
-    $scope.shareSmartKrishi = function() {
-        var shareData = {
-            title: 'Smart Krishi',
-            text: 'Explore Smart Krishi for farm management, mandi information and seasonal crop guidance.',
-            url: 'https://namma-raitha-zspv.onrender.com'
-        };
-        $scope.shareMessage = '';
-        if (navigator.share) {
-            navigator.share(shareData).catch(function(error) {
-                if (error && error.name !== 'AbortError') {
-                    $scope.$applyAsync(function() { $scope.shareMessage = 'Sharing is unavailable on this device.'; });
-                }
-            });
-            return;
+    $scope.copySmartKrishiLink = function() {
+        var url = 'https://namma-raitha-zspv.onrender.com';
+        $scope.copyMessage = '';
+
+        function report(message) {
+            $scope.$applyAsync(function() { $scope.copyMessage = message; });
         }
+
+        function legacyCopy() {
+            var input = document.createElement('textarea');
+            input.value = url;
+            input.setAttribute('readonly', '');
+            input.style.position = 'fixed';
+            input.style.opacity = '0';
+            document.body.appendChild(input);
+            input.select();
+            var copied = false;
+            try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+            document.body.removeChild(input);
+            report(copied ? 'App link copied.' : 'Could not copy the link. Copy the site address from your browser.');
+        }
+
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(shareData.text + ' ' + shareData.url).then(function() {
-                $scope.$applyAsync(function() { $scope.shareMessage = 'Smart Krishi link copied.'; });
-            }).catch(function() {
-                window.open('https://wa.me/?text=' + encodeURIComponent(shareData.text + ' ' + shareData.url), '_blank', 'noopener');
-            });
+            navigator.clipboard.writeText(url).then(function() {
+                report('App link copied.');
+            }).catch(legacyCopy);
             return;
         }
-        window.open('https://wa.me/?text=' + encodeURIComponent(shareData.text + ' ' + shareData.url), '_blank', 'noopener');
+        legacyCopy();
     };
 
     $scope.logout = function() {

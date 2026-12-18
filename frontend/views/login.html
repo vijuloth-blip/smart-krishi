@@ -8,12 +8,10 @@
     <section class="auth-panel-wrap">
         <div class="auth-panel">
             <div class="auth-mobile-brand"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</div>
-            <nav class="auth-social-actions" aria-label="Smart Krishi social and sharing links">
-                <a class="social-action" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="bi bi-instagram"></i></a>
-                <a class="social-action" href="https://wa.me/?text=Explore%20Smart%20Krishi%20for%20farm%20management%20and%20market%20updates%3A%20https%3A%2F%2Fnamma-raitha-zspv.onrender.com" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp" title="Share on WhatsApp"><i class="bi bi-whatsapp"></i></a>
-                <button class="social-action" type="button" ng-click="shareSmartKrishi()" aria-label="Share Smart Krishi" title="Share Smart Krishi"><i class="bi bi-share"></i></button>
+            <nav class="auth-link-actions" aria-label="Smart Krishi link actions">
+                <button class="link-action" type="button" ng-click="copySmartKrishiLink()" aria-label="Copy Smart Krishi link" title="Copy app link"><i class="bi bi-link-45deg"></i></button>
             </nav>
-            <p class="share-feedback" ng-if="shareMessage" role="status">{{shareMessage}}</p>
+            <p class="copy-feedback" ng-if="copyMessage" role="status">{{copyMessage}}</p>
             <div class="auth-panel-top"><span class="auth-kicker">{{portal === 'ADMIN' ? 'STAFF ACCESS' : 'WELCOME BACK'}}</span><label class="language-select">Language <select ng-model="language"><option value="English">English</option><option value="Hindi">हिन्दी</option><option value="Kannada">ಕನ್ನಡ</option></select></label></div>
             <h2>{{t(portal === 'ADMIN' ? 'adminTitle' : 'farmerTitle')}}</h2>
             <p class="auth-lead">Sign in with your email address and password.</p>

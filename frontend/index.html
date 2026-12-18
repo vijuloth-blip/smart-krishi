@@ -53,19 +53,15 @@
     <main class="main-column" ng-class="{'auth-main': !isLoggedIn()}">
         <header class="mobile-topbar" ng-if="isLoggedIn()">
             <a class="mobile-brand" href="#!/{{currentUser.role === 'FARMER' ? 'farmer/dashboard' : 'admin/dashboard'}}"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</a>
-            <div class="mobile-header-actions" aria-label="Social links and account actions">
-                <a class="header-social-button" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="bi bi-instagram"></i></a>
-                <a class="header-social-button" href="https://wa.me/?text=Explore%20Smart%20Krishi%20for%20farm%20management%20and%20market%20updates%3A%20https%3A%2F%2Fnamma-raitha-zspv.onrender.com" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp" title="Share on WhatsApp"><i class="bi bi-whatsapp"></i></a>
-                <button class="header-social-button" type="button" ng-click="shareSmartKrishi()" aria-label="Share Smart Krishi" title="Share Smart Krishi"><i class="bi bi-share"></i></button>
+            <div class="mobile-header-actions" aria-label="Account and app link actions">
+                <button class="header-link-button" type="button" ng-click="copySmartKrishiLink()" aria-label="Copy Smart Krishi link" title="Copy app link"><i class="bi bi-link-45deg"></i></button>
                 <a class="mobile-profile-button" href="#!/farmer/profile" ng-if="currentUser.role === 'FARMER'" aria-label="Profile"><i class="bi bi-person-circle"></i></a>
                 <button class="mobile-profile-button" ng-if="currentUser.role !== 'FARMER'" ng-click="logout()" aria-label="Log out"><i class="bi bi-box-arrow-right"></i></button>
             </div>
         </header>
-        <header class="portal-topbar" ng-if="isLoggedIn()" aria-label="Social and sharing actions">
-            <a class="portal-action" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"><i class="bi bi-instagram"></i><span>Instagram</span></a>
-            <a class="portal-action" href="https://wa.me/?text=Explore%20Smart%20Krishi%20for%20farm%20management%20and%20market%20updates%3A%20https%3A%2F%2Fnamma-raitha-zspv.onrender.com" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"></i><span>WhatsApp</span></a>
-            <button class="portal-action" type="button" ng-click="shareSmartKrishi()"><i class="bi bi-share"></i><span>Share app</span></button>
-            <span class="portal-share-feedback" ng-if="shareMessage" role="status">{{shareMessage}}</span>
+        <header class="portal-topbar" ng-if="isLoggedIn()" aria-label="App link action">
+            <button class="portal-action" type="button" ng-click="copySmartKrishiLink()"><i class="bi bi-link-45deg"></i><span>Copy app link</span></button>
+            <span class="portal-copy-feedback" ng-if="copyMessage" role="status">{{copyMessage}}</span>
         </header>
         <section class="page-content" ng-class="{'auth-content': !isLoggedIn()}">
             <div ng-view></div>
