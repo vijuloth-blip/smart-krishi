@@ -24,6 +24,7 @@ import java.util.Map;
 @RequestMapping("/api/public")
 public class PublicInsightsController {
     private static final String MARKET_RESOURCE = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070";
+    private static final String MARKET_API_DETAILS = "https://data.gov.in/apis/9ef84268-d588-465a-a308-a864a43d0070";
     private static final int MARKET_PAGE_SIZE = 100;
     private static final int ALL_MARKET_ROWS_CAP = 1000;
     private final RestClient restClient = RestClient.create();
@@ -42,6 +43,7 @@ public class PublicInsightsController {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("source", "AGMARKNET / Open Government Data India");
         result.put("sourceUrl", "https://data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi");
+        result.put("apiUrl", MARKET_API_DETAILS);
         result.put("records", List.of());
         result.put("priceUnit", "INR/quintal");
         result.put("dataFrequency", "Daily");
@@ -59,6 +61,7 @@ public class PublicInsightsController {
             int rawRowsRead = 0;
             int rowCap = all ? ALL_MARKET_ROWS_CAP : MARKET_PAGE_SIZE;
             boolean providerError = false;
+            Map<String, Object> providerErrorPayload = Map.of();
             while (rawRowsRead < rowCap) {
                 int pageLimit = Math.min(MARKET_PAGE_SIZE, rowCap - rawRowsRead);
                 UriComponentsBuilder uri = UriComponentsBuilder.fromHttpUrl(MARKET_RESOURCE)
@@ -67,7 +70,7 @@ public class PublicInsightsController {
                         .queryParam("offset", rawRowsRead)
                         .queryParam("limit", pageLimit)
                         .queryParam("sort[arrival_date]", "desc");
-                addFilter(uri, "state", state);
+                addFilter(uri, "state.keyword", state);
                 addFilter(uri, "district", district);
                 addFilter(uri, "commodity", commodity);
                 Map<String, Object> payload = restClient.get().uri(uri.build().encode().toUri())
@@ -78,8 +81,8 @@ public class PublicInsightsController {
                             : "The provider returned partial results. Try again to load the remaining observations.");
                     break;
                 }
-                providerError = payload.containsKey("message")
-                        || "error".equalsIgnoreCase(String.valueOf(payload.get("status")));
+                providerError = isProviderError(payload);
+                providerErrorPayload = payload;
                 if (payload.get("total") != null) reportedTotal = parseLong(payload.get("total"), reportedTotal);
                 Object rawRecords = payload.get("records");
                 int pageRows = 0;
@@ -101,7 +104,7 @@ public class PublicInsightsController {
             result.put("apiAccessEnabled", true);
             if (records.isEmpty() && providerError) {
                 result.put("apiAccessEnabled", false);
-                result.put("message", "AGMARKNET did not return price rows. Confirm that the dataset API is enabled and the key has access.");
+                result.put("message", providerErrorMessage(providerErrorPayload));
             } else if (records.isEmpty()) {
                 result.put("message", "No market rows were returned for these filters. Check the spelling or try a wider location.");
             } else if (Boolean.TRUE.equals(result.get("truncated"))) {
@@ -114,7 +117,7 @@ public class PublicInsightsController {
             int status = exception.getStatusCode().value();
             result.put("apiAccessEnabled", false);
             result.put("message", status == 404
-                    ? "The AGMARKNET data API is not enabled for this dataset yet. Request access on data.gov.in, then add the API key to Render."
+                    ? "The AGMARKNET API is not enabled for this dataset yet. Request access on the data.gov.in API details page, then keep DATA_GOV_IN_API_KEY configured in Render."
                     : status == 401 || status == 403
                     ? "The data.gov.in API key is invalid or does not have access to this dataset."
                     : status == 429
@@ -203,6 +206,32 @@ public class PublicInsightsController {
         if (value != null && !value.isBlank()) {
             uri.queryParam("filters[" + field + "]", value.trim());
         }
+    }
+
+    private boolean isProviderError(Map<String, Object> payload) {
+        Object status = payload.get("status");
+        Object error = payload.get("error");
+        String message = String.valueOf(payload.getOrDefault("message", "")).toLowerCase(Locale.ROOT);
+        return "error".equalsIgnoreCase(String.valueOf(status))
+                || Boolean.TRUE.equals(error)
+                || "true".equalsIgnoreCase(String.valueOf(error))
+                || message.contains("not exist") || message.contains("not enabled")
+                || message.contains("not found") || message.contains("request api")
+                || message.contains("unauthorized") || message.contains("access denied")
+                || message.contains("forbidden") || message.contains("invalid api key");
+    }
+
+    private String providerErrorMessage(Map<String, Object> payload) {
+        String providerMessage = String.valueOf(payload.getOrDefault("message", "")).toLowerCase(Locale.ROOT);
+        if (providerMessage.contains("not exist") || providerMessage.contains("not enabled")
+                || providerMessage.contains("not found") || providerMessage.contains("request api")) {
+            return "The data.gov.in API is not enabled for this AGMARKNET dataset. Open its API details page and request access; then keep DATA_GOV_IN_API_KEY configured in Render.";
+        }
+        if (providerMessage.contains("api key") || providerMessage.contains("unauthorized")
+                || providerMessage.contains("access denied") || providerMessage.contains("forbidden")) {
+            return "data.gov.in rejected the API key or the key does not have access to this dataset. Check the key and dataset access in Render and data.gov.in.";
+        }
+        return "data.gov.in returned an API error. Check that the AGMARKNET API is enabled for this dataset and that the Render API key has access.";
     }
 
     private List<Map<String, String>> ideasFor(String state, String season, String soil) {
