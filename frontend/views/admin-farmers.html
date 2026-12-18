@@ -1,0 +1,23 @@
+<section class="page-intro"><div class="eyebrow">ADMINISTRATION</div><h1 class="page-title">Farmer Accounts</h1><p>Review accounts, update contact details, disable access, and restore temporarily deleted accounts.</p></section>
+<div class="alert alert-success py-2 small" ng-if="message">{{message}}</div><div class="alert alert-danger py-2 small" ng-if="error">{{error}}</div>
+<section class="dashboard-panel mb-4" ng-if="editingFarmer">
+    <div class="panel-heading"><div><h2>Edit farmer account</h2><p>Leave the password blank to keep the current password.</p></div><button class="btn btn-light btn-sm" ng-click="cancelFarmerEdit()">Cancel</button></div>
+    <form ng-submit="saveFarmer()"><div class="row g-2">
+        <div class="col-md-4"><label class="form-label small">Full name</label><input class="form-control" ng-model="editingFarmer.fullName" required></div>
+        <div class="col-md-4"><label class="form-label small">Email</label><input type="email" class="form-control" ng-model="editingFarmer.email" required></div>
+        <div class="col-md-4"><label class="form-label small">Phone</label><input class="form-control" ng-model="editingFarmer.phone" required></div>
+        <div class="col-md-3"><label class="form-label small">Village</label><input class="form-control" ng-model="editingFarmer.village"></div>
+        <div class="col-md-3"><label class="form-label small">District</label><input class="form-control" ng-model="editingFarmer.district"></div>
+        <div class="col-md-3"><label class="form-label small">State</label><input class="form-control" ng-model="editingFarmer.state"></div>
+        <div class="col-md-3"><label class="form-label small">Reset password (optional)</label><input type="password" minlength="6" class="form-control" ng-model="editingFarmer.password" autocomplete="new-password"></div>
+    </div><button class="btn btn-sk btn-sm mt-3">Save farmer account</button></form>
+</section>
+<section class="dashboard-panel">
+    <div class="panel-heading"><div><h2>Accounts</h2><p>{{farmers.length}} accounts in this list</p></div>
+        <div class="d-flex gap-2"><select class="form-select form-select-sm" ng-model="farmerFilter.status" ng-change="refreshFarmers()"><option value="ACTIVE">Active and inactive</option><option value="DELETED">Temporarily deleted</option></select><input class="form-control form-control-sm" ng-model="farmerFilter.search" placeholder="Search name, email, location"></div>
+    </div>
+    <div class="table-responsive"><table class="table table-hover align-middle small"><thead class="table-success"><tr><th>Farmer</th><th>Contact</th><th>Location</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead><tbody>
+        <tr ng-repeat="farmer in farmers | filter:farmerFilter.search"><td class="fw-semibold">{{farmer.fullName}}</td><td>{{farmer.email}}<br>{{farmer.phone}}</td><td>{{farmer.village}}<span ng-if="farmer.district">, {{farmer.district}}</span><span ng-if="farmer.state">, {{farmer.state}}</span></td><td><span class="badge" ng-class="farmer.deleted ? 'text-bg-secondary' : (farmer.active ? 'text-bg-success' : 'text-bg-warning')">{{farmer.deleted ? 'Deleted' : (farmer.active ? 'Active' : 'Inactive')}}</span></td><td>{{farmer.createdAt | date:'mediumDate'}}</td><td class="text-nowrap"><button class="btn btn-outline-primary btn-sm" ng-if="!farmer.deleted" ng-click="editFarmer(farmer)">Edit</button> <button class="btn btn-outline-secondary btn-sm" ng-if="!farmer.deleted" ng-click="toggleFarmer(farmer)">{{farmer.active ? 'Deactivate' : 'Activate'}}</button> <button class="btn btn-outline-danger btn-sm" ng-if="!farmer.deleted" ng-click="removeFarmer(farmer)">Delete</button><button class="btn btn-outline-success btn-sm" ng-if="farmer.deleted" ng-click="restoreFarmer(farmer)">Restore</button></td></tr>
+        <tr ng-if="!farmers.length"><td colspan="6" class="text-center text-muted py-4">No farmer accounts found.</td></tr>
+    </tbody></table></div>
+</section>

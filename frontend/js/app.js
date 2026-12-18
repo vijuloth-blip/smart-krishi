@@ -18,6 +18,10 @@ app.config(['$routeProvider', '$httpProvider', function($routeProvider, $httpPro
         .when('/farmer/profile', { templateUrl: 'views/farms.html', controller: 'FarmController' })
         .when('/farmer/reports', { templateUrl: 'views/profit-loss.html', controller: 'ReportController' })
         .when('/admin/dashboard', { templateUrl: 'views/admin-dashboard.html', controller: 'AdminController' })
+        .when('/admin/farmers', { templateUrl: 'views/admin-farmers.html', controller: 'AdminController' })
+        .when('/admin/crop-catalog', { templateUrl: 'views/admin-crop-catalog.html', controller: 'AdminController' })
+        .when('/admin/categories', { templateUrl: 'views/admin-categories.html', controller: 'AdminController' })
+        .when('/admin/activities', { templateUrl: 'views/admin-activities.html', controller: 'AdminController' })
         .otherwise({ redirectTo: '/login' });
 
     $httpProvider.interceptors.push(['$q', '$location', function($q, $location) {

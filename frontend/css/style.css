@@ -295,6 +295,13 @@ body { background: var(--brand-paper); color: var(--brand-ink); }
 .empty-state a { color: #327c44; font-weight: 700; }
 .empty-state.compact { padding: 18px; }
 .mobile-topbar, .mobile-bottom-nav { display: none; }
+.admin-action-card { min-height: 96px; display: flex; align-items: center; gap: 13px; padding: 17px; color: #304b35; text-decoration: none; background: #fff; border: 1px solid #e3eae1; border-radius: 13px; box-shadow: 0 3px 12px rgba(25,55,32,.04); transition: transform .16s ease, box-shadow .16s ease; }
+.admin-action-card:hover { color: #1e6a33; transform: translateY(-2px); box-shadow: 0 7px 18px rgba(25,55,32,.09); }
+.admin-action-card > i:first-child { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; color: #277b3e; background: #eff7ef; border-radius: 12px; font-size: 20px; }
+.admin-action-card > span { display: grid; gap: 3px; flex: 1; }
+.admin-action-card strong { font-size: 14px; }
+.admin-action-card small { color: #7a877d; font-size: 11px; line-height: 1.35; }
+.admin-action-card > i:last-child { color: #7d917f; }
 .auth-main { grid-column: 1/-1; }
 .auth-content { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .auth-wrapper { min-height: auto; width: 100%; }
