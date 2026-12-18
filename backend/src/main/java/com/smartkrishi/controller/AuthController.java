@@ -5,10 +5,10 @@ import com.smartkrishi.entity.User;
 import com.smartkrishi.repository.ActivityLogRepository;
 import com.smartkrishi.repository.UserRepository;
 import com.smartkrishi.service.AuthTokenService;
+import com.smartkrishi.service.PasswordLoginService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -18,18 +18,18 @@ public class AuthController {
     private final ActivityLogRepository activityLogRepository;
     private final BCryptPasswordEncoder passwordEncoder;
     private final AuthTokenService authTokenService;
-    private final com.smartkrishi.service.OtpLoginService otpLoginService;
+    private final PasswordLoginService passwordLoginService;
 
     public AuthController(UserRepository userRepository,
                           ActivityLogRepository activityLogRepository,
                           BCryptPasswordEncoder passwordEncoder,
                           AuthTokenService authTokenService,
-                          com.smartkrishi.service.OtpLoginService otpLoginService) {
+                          PasswordLoginService passwordLoginService) {
         this.userRepository = userRepository;
         this.activityLogRepository = activityLogRepository;
         this.passwordEncoder = passwordEncoder;
         this.authTokenService = authTokenService;
-        this.otpLoginService = otpLoginService;
+        this.passwordLoginService = passwordLoginService;
     }
 
     @PostMapping("/register")
@@ -37,10 +37,12 @@ public class AuthController {
         String fullName = req.getOrDefault("fullName", "").trim();
         String email = req.getOrDefault("email", "").trim().toLowerCase();
         String phone = normalizePhone(req.getOrDefault("phone", ""));
+        String password = req.getOrDefault("password", "");
 
-        if (fullName.isEmpty() || email.isEmpty() || phone.isEmpty()) {
-            throw new IllegalArgumentException("Full name, email, and a valid international phone number are required.");
+        if (fullName.isEmpty() || email.isEmpty() || phone.isEmpty() || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            throw new IllegalArgumentException("Enter your name, a valid email address, and a valid international phone number.");
         }
+        if (password.length() < 12) throw new IllegalArgumentException("Password must be at least 12 characters.");
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new IllegalArgumentException("An account with this email already exists.");
         }
@@ -52,7 +54,7 @@ public class AuthController {
         user.setFullName(fullName);
         user.setEmail(email);
         user.setPhone(phone);
-        user.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
+        user.setPasswordHash(passwordEncoder.encode(password));
         user.setRole("FARMER");
         user.setVillage(req.getOrDefault("village", ""));
         user.setDistrict(req.getOrDefault("district", ""));
@@ -65,28 +67,12 @@ public class AuthController {
         activityLogRepository.save(new ActivityLog(saved.getFullName(), "FARMER", "REGISTER",
                 "New farmer registered from " + saved.getDistrict() + ", " + saved.getState()));
 
-        return Map.of("message", "Registration submitted. Sign in using an email, SMS, or WhatsApp one-time code.", "userId", saved.getId());
+        return Map.of("message", "Account created. You can now sign in with your email and password.", "userId", saved.getId());
     }
 
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Map<String, String> req) {
-        throw new IllegalArgumentException("Password-only sign-in is disabled. Use the OTP sign-in flow.");
-    }
-
-    @GetMapping("/otp/channels")
-    public Map<String, Object> otpChannels() { return otpLoginService.channelStatus(); }
-
-    @GetMapping("/otp/captcha")
-    public Map<String, String> captcha() { return otpLoginService.newCaptcha(); }
-
-    @PostMapping("/otp/request")
-    public Map<String, Object> requestOtp(@RequestBody Map<String, String> req) {
-        return otpLoginService.requestCode(req);
-    }
-
-    @PostMapping("/otp/verify")
-    public Map<String, Object> verifyOtp(@RequestBody Map<String, String> req) {
-        return otpLoginService.verifyCode(req);
+        return passwordLoginService.login(req);
     }
 
     @PostMapping("/logout")

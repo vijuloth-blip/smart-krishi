@@ -138,7 +138,7 @@ public class AdminController {
         User admin=authTokenService.requireAdmin(token);if(!"ADMIN".equalsIgnoreCase(admin.getRole()))throw new SecurityException("Only a Super Admin can provision staff accounts.");
         String name=required(body,"fullName",100),email=required(body,"email",120).toLowerCase(Locale.ROOT),phone=normalizeStaffPhone(required(body,"phone",20)),employeeId=required(body,"employeeId",40),role=required(body,"role",32).toUpperCase(Locale.ROOT),password=required(body,"password",120),assignedDistrict=required(body,"district",100),assignedState=required(body,"state",100);
         if(!Set.of("DISTRICT_OFFICER","AGRONOMIST","FIELD_OFFICER").contains(role))throw new IllegalArgumentException("Choose a district officer, agronomist, or field officer role.");
-        if(password.length()<10)throw new IllegalArgumentException("Employee passwords must be at least 10 characters.");
+        if(password.length()<12)throw new IllegalArgumentException("Employee passwords must be at least 12 characters.");
         if(userRepository.existsByEmailIgnoreCase(email)||userRepository.existsByEmployeeIdIgnoreCase(employeeId)||userRepository.existsByPhone(phone))throw new IllegalArgumentException("Email, employee ID, or phone number is already assigned.");
         User staff=new User();staff.setFullName(name);staff.setEmail(email);staff.setPhone(phone);staff.setEmployeeId(employeeId);staff.setRole(role);staff.setPasswordHash(passwordEncoder.encode(password));staff.setActive(true);staff.setDeleted(false);staff.setKycStatus("PENDING");staff.setState(assignedState);staff.setDistrict(assignedDistrict);User saved=userRepository.save(staff);
         activityLogRepository.save(new ActivityLog(admin.getFullName(),admin.getRole(),"CREATE_STAFF", "Created "+role+" account for "+saved.getEmployeeId()));
@@ -244,8 +244,8 @@ public class AdminController {
         if (req.get("password") != null) {
             String newPassword = String.valueOf(req.get("password")).trim();
             if (!newPassword.isEmpty()) {
-                if (newPassword.length() < 6) {
-                    throw new IllegalArgumentException("New password must be at least 6 characters.");
+                if (newPassword.length() < 12) {
+                    throw new IllegalArgumentException("New password must be at least 12 characters.");
                 }
                 farmer.setPasswordHash(passwordEncoder.encode(newPassword));
                 passwordUpdated = true;

@@ -9,40 +9,21 @@
             <div class="auth-mobile-brand" ng-if="portal === 'FARMER'"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</div>
             <div class="auth-panel-top"><span class="auth-kicker">{{portal === 'ADMIN' ? 'STAFF ACCESS' : 'WELCOME BACK'}}</span><label class="language-select">Language <select ng-model="language"><option value="English">English</option><option value="Hindi">हिन्दी</option><option value="Kannada">ಕನ್ನಡ</option></select></label></div>
             <h2>{{t(portal === 'ADMIN' ? 'adminTitle' : 'farmerTitle')}}</h2>
-            <p class="auth-lead">{{t(portal === 'ADMIN' ? 'adminLead' : 'farmerLead')}}</p>
-
+            <p class="auth-lead">Sign in with your email address and password.</p>
             <div class="auth-role-switch"><a href="#!/login" ng-class="{active: portal === 'FARMER'}">Farmer</a><a href="#!/admin/login" ng-class="{active: portal === 'ADMIN'}">Admin / Employee</a></div>
             <div class="alert alert-danger py-2 small" ng-if="error" role="alert">{{error}}</div>
             <div class="alert alert-success py-2 small" ng-if="success" role="status">{{success}}</div>
-
-            <form ng-if="!challenge && portal === 'FARMER'" ng-submit="requestOtp()">
-                <div class="auth-channel-tabs" role="tablist"><button type="button" ng-repeat="c in farmerChannels" ng-class="{active:loginForm.channel===c.value}" ng-disabled="!channelReady(c.value)" ng-click="selectChannel(c.value)">{{c.label}} <small ng-if="!channelReady(c.value)">Unavailable</small></button></div>
-                <label class="form-label mt-3">{{t(loginForm.channel === 'EMAIL' ? 'email' : 'mobile')}}</label>
-                <input class="form-control form-control-lg" ng-attr-type="{{loginForm.channel === 'EMAIL' ? 'email' : 'tel'}}" ng-model="loginForm.identifier" ng-attr-placeholder="{{loginForm.channel === 'EMAIL' ? 'name@example.com' : '+91 98765 43210'}}" autocomplete="username" required>
-                <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="rememberFarmer" ng-model="rememberMe"><label class="form-check-label small" for="rememberFarmer">{{t('remember')}}</label></div>
-                <button type="button" class="btn btn-outline-warning w-100 mt-3" disabled title="AgriStack integration is not configured"><i class="bi bi-person-vcard me-2"></i>Sign in with AgriStack Farmer ID</button>
-                <button class="btn btn-sk btn-lg w-100 mt-4" ng-disabled="loading || !channelReady(loginForm.channel)">{{loading ? 'Sending…' : t('send')}}</button>
-                <div class="alert alert-warning small mt-3 mb-0" ng-if="!otpChannels.email && !otpChannels.sms && !otpChannels.whatsapp">OTP delivery is not configured yet. An administrator must set up an email or SMS/WhatsApp provider before sign-in can work.</div>
-                <p class="auth-help">A verification code is required each time you sign in. <a href="#!/register">{{t('newFarmer')}}</a></p>
+            <form ng-submit="passwordLogin()">
+                <label class="form-label">{{portal === 'ADMIN' ? t('employee') : t('email')}}</label>
+                <input class="form-control form-control-lg" type="email" ng-model="loginForm.identifier" placeholder="name@example.com" autocomplete="username" required>
+                <label class="form-label mt-3">{{t('password')}}</label>
+                <input class="form-control form-control-lg" type="password" ng-model="loginForm.password" autocomplete="current-password" required>
+                <div class="form-check mt-3" ng-if="portal === 'FARMER'"><input class="form-check-input" type="checkbox" id="rememberFarmer" ng-model="rememberMe"><label class="form-check-label small" for="rememberFarmer">{{t('remember')}}</label></div>
+                <button class="btn btn-sk btn-lg w-100 mt-4" ng-disabled="loading">{{loading ? 'Signing in…' : 'Sign in'}}</button>
             </form>
-
-            <form ng-if="!challenge && portal === 'ADMIN'" ng-submit="requestOtp()">
-                <label class="form-label">{{t('employee')}}</label><input class="form-control" ng-model="loginForm.identifier" placeholder="staff@organization.in or employee ID" autocomplete="username" required>
-                <label class="form-label mt-3">{{t('password')}}</label><input class="form-control" type="password" ng-model="loginForm.password" autocomplete="current-password" required>
-                <label class="form-label mt-3">{{t('secondFactor')}}</label><div class="auth-channel-tabs"><button type="button" ng-repeat="c in staffChannels" ng-class="{active:loginForm.channel===c.value}" ng-disabled="!channelReady(c.value)" ng-click="selectChannel(c.value)">{{c.label}} <small ng-if="!channelReady(c.value)">Unavailable</small></button></div>
-                <label class="form-label mt-3">Staff role (optional)</label><select class="form-select" ng-model="loginForm.staffRole" ng-options="r.value as r.label for r in staffRoles"></select>
-                <div class="captcha-box mt-3"><div><small>Security check</small><strong>{{captcha.question}}</strong></div><input class="form-control" type="number" ng-model="loginForm.captchaAnswer" aria-label="Security check answer" placeholder="Answer" required></div>
-                <button class="btn btn-sk btn-lg w-100 mt-4" ng-disabled="loading || !channelReady(loginForm.channel)">{{loading ? 'Verifying…' : t('adminSend')}}</button>
-                <p class="auth-help">Admin sign-in requires password plus a one-time code. <button type="button" class="btn btn-link p-0" ng-click="loadCaptcha()">Refresh security check</button></p>
-            </form>
-
-            <form ng-if="challenge" ng-submit="verifyOtp()">
-                <div class="otp-destination"><i class="bi bi-shield-lock"></i><span>{{success || 'Enter the code sent to your account.'}}</span></div>
-                <label class="form-label mt-4">{{t('code')}}</label><input class="form-control form-control-lg otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" ng-model="loginForm.code" placeholder="000000" required>
-                <button class="btn btn-sk btn-lg w-100 mt-3" ng-disabled="loading || loginForm.code.length < 4">{{loading ? 'Checking…' : t('verify')}}</button>
-                <div class="d-flex justify-content-between mt-3 small"><button type="button" class="btn btn-link p-0" ng-click="backToLogin()">Use different details</button><button type="button" class="btn btn-link p-0" ng-click="resendOtp()">Resend code</button></div>
-            </form>
-            <div class="auth-compliance"><i class="bi bi-lock"></i> Your sign-in code is private. Never share it with anyone.</div>
+            <p class="auth-help" ng-if="portal === 'FARMER'">New farmer? <a href="#!/register">{{t('newFarmer')}}</a></p>
+            <p class="auth-help" ng-if="portal === 'ADMIN'">Admin and employee accounts are provisioned by an administrator.</p>
+            <div class="auth-compliance"><i class="bi bi-lock"></i> Passwords are protected and never shown to administrators.</div>
         </div>
     </section>
 </main>

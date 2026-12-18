@@ -29,11 +29,7 @@ Set `SMARTKRISHI_ADMIN_EMAIL` and `SMARTKRISHI_ADMIN_PASSWORD` in the backend en
 The farmer portal contains Market & Mandi Trends and next-season crop guidance. Daily government prices require `DATA_GOV_IN_API_KEY` in the Render service after the dataset API is enabled. Advisory and local price records are published by authorized staff with source details; the interface does not insert sample prices or weather alerts.
 # Sign-in and data provider setup
 
-The farmer portal supports email OTP and SMS/WhatsApp OTP. Staff sign-in requires their password plus one of those OTP channels. Configure delivery secrets in the Render service environment; do not commit them to GitHub.
-
-Email delivery variables: `SMTP_HOST`, `SMTP_PORT` (usually `587`), `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_AUTH=true`, `SMTP_STARTTLS=true`, and `SMARTKRISHI_MAIL_FROM`.
-
-SMS/WhatsApp delivery variables: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_VERIFY_SERVICE_SID`. Enable the selected channels in the Twilio Verify service. Phone numbers should include country code (for example, `+91...`).
+Farmers and staff sign in using the email address registered to their account and a password. OTP and two-factor sign-in are disabled. New farmer accounts choose a password of at least 12 characters during registration. Staff passwords are set when the Super Admin provisions the staff account. Existing farmers who cannot sign in because their account predates password registration can ask an administrator to reset it from **Admin → Farmer Accounts → Edit**, then sign in with the updated password. Failed sign-in attempts are rate-limited.
 
 Market rates are shown only when the enabled AGMARKNET/data.gov.in API is configured using `DATA_GOV_IN_API_KEY`. Without the key, the market page says the feed is unavailable and does not insert sample prices. Advisories are published by authorized staff; crop guidance is labelled indicative and is not a live weather forecast.
 

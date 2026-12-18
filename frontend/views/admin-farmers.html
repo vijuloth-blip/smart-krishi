@@ -10,6 +10,7 @@
         <div class="col-md-3"><label class="form-label small">District</label><input class="form-control" ng-model="editingFarmer.district"></div>
         <div class="col-md-3"><label class="form-label small">State</label><input class="form-control" ng-model="editingFarmer.state"></div>
         <div class="col-md-3"><label class="form-label small">KYC status</label><select class="form-select" ng-model="editingFarmer.kycStatus"><option>PENDING</option><option>IN_REVIEW</option><option>VERIFIED</option><option>REJECTED</option></select></div>
+        <div class="col-md-6"><label class="form-label small">Set a new password (optional, at least 12 characters)</label><input class="form-control" type="password" ng-model="editingFarmer.password" autocomplete="new-password" minlength="12"><small class="text-muted">Leave blank to keep the current password. This can reset access for an existing account.</small></div>
     </div><button class="btn btn-sk btn-sm mt-3">Save farmer account</button></form>
 </section>
 <section class="dashboard-panel">

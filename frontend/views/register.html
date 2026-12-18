@@ -1,15 +1,16 @@
 <main class="auth-portal farmer-portal">
-    <section class="auth-story"><a class="auth-brand" href="#!/login"><img src="assets/smart-krishi-mark.png" alt=""><span>SMART KRISHI</span></a><div class="auth-story-copy"><span class="auth-kicker">FARMER SERVICES</span><h1>Your farm records,<br>all in one place.</h1><p>Create an account to maintain crop, expense and sale records.</p></div><div class="auth-story-foot">Secure access using a one-time verification code</div></section>
+    <section class="auth-story"><a class="auth-brand" href="#!/login"><img src="assets/smart-krishi-mark.png" alt=""><span>SMART KRISHI</span></a><div class="auth-story-copy"><span class="auth-kicker">FARMER SERVICES</span><h1>Your farm records,<br>all in one place.</h1><p>Create an account to maintain crop, expense and sale records.</p></div><div class="auth-story-foot">Secure access with your email address and password</div></section>
     <section class="auth-panel-wrap"><div class="auth-panel">
         <div class="auth-mobile-brand"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</div>
-        <span class="auth-kicker">NEW FARMER ACCOUNT</span><h2>Create your account</h2><p class="auth-lead">You will verify your email or phone after registration.</p>
+        <span class="auth-kicker">NEW FARMER ACCOUNT</span><h2>Create your account</h2><p class="auth-lead">Create an account with an email address and password.</p>
         <div class="alert alert-danger py-2 small" ng-if="error">{{error}}</div><div class="alert alert-success py-2 small" ng-if="success">{{success}}</div>
         <form ng-submit="register()"><label class="form-label">Full name</label><input class="form-control" ng-model="regForm.fullName" autocomplete="name" required>
             <label class="form-label mt-3">Email address</label><input type="email" class="form-control" ng-model="regForm.email" autocomplete="email" required>
             <label class="form-label mt-3">Mobile number</label><input type="tel" class="form-control" ng-model="regForm.phone" placeholder="+91 98765 43210" autocomplete="tel" required>
+            <label class="form-label mt-3">Password (at least 12 characters)</label><input type="password" class="form-control" ng-model="regForm.password" autocomplete="new-password" minlength="12" required>
             <div class="row mt-1"><div class="col-4"><label class="form-label mt-3">Village</label><input class="form-control" ng-model="regForm.village"></div><div class="col-4"><label class="form-label mt-3">District</label><input class="form-control" ng-model="regForm.district"></div><div class="col-4"><label class="form-label mt-3">State</label><input class="form-control" ng-model="regForm.state"></div></div>
             <button class="btn btn-sk btn-lg w-100 mt-4" ng-disabled="loading">{{loading ? 'Creating…' : 'Create farmer account'}}</button>
         </form><p class="auth-help">Already registered? <a href="#!/login">Sign in</a></p>
-        <div class="auth-compliance"><i class="bi bi-lock"></i> Do not enter bank details or OTP codes in support messages.</div>
+        <div class="auth-compliance"><i class="bi bi-lock"></i> Do not enter bank details or passwords in support messages.</div>
     </div></section>
 </main>
