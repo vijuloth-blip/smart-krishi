@@ -6,9 +6,6 @@ function($scope, ApiService, $timeout, $location) {
     $scope.summaryChartYears = [];
     $scope.activeCrops = [];
     $scope.activeAcreage = 0;
-    $scope.marketHighlights = [];
-    $scope.marketFeedAvailable = false;
-    $scope.marketFeedMessage = 'Official daily mandi prices are not configured yet.';
     var performanceChart = null;
 
     $scope.requestForm = { requestType: 'PRESENT', priority: 'NORMAL' };
@@ -29,19 +26,6 @@ function($scope, ApiService, $timeout, $location) {
             $scope.message = 'Request submitted for staff review.'; $scope.farmerRequests.unshift(res.data); $scope.requestForm = { requestType: 'PRESENT', priority: 'NORMAL' };
         }, function(err) { $scope.error = err.data && err.data.error || 'Request could not be submitted.'; }).finally(function() { $scope.loading = false; });
     };
-
-    ApiService.get('/public/market-prices').then(function(res) {
-        var feed = res.data || {};
-        $scope.marketFeedAvailable = !!feed.available;
-        $scope.marketFeedMessage = feed.message || $scope.marketFeedMessage;
-        $scope.marketHighlights = (feed.records || []).slice(0, 4).map(function(row) {
-            return {
-                crop: row.commodity,
-                icon: $scope.cropEmoji(row.commodity),
-                note: '₹' + (row.modal_price || '—') + ' / qtl · ₹' + (row.modal_price_per_kg || '—') + ' / kg · ' + (row.market || row.district || row.state)
-            };
-        });
-    });
 
     ApiService.get('/dashboard/farmer').then(function(res) {
         $scope.data = res.data || $scope.data;

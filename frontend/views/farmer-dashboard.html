@@ -40,16 +40,6 @@
         <div class="empty-state compact" ng-if="!activeCrops.length"><i class="bi bi-flower1"></i><span>No active crops yet.</span><a href="#!/farmer/crops">Add a crop</a></div>
     </section>
 
-    <section class="section-block mt-4">
-        <div class="section-heading"><div><h2>Trending Market Crops</h2><small>APMC mandi rates</small></div><a href="#!/farmer/market">Market <i class="bi bi-arrow-up-right"></i></a></div>
-        <div class="market-preview-card">
-            <div class="market-preview-row" ng-repeat="item in marketHighlights">
-                <span class="market-crop-name"><span>{{item.icon}}</span>{{item.crop}}</span>
-                <span class="market-live-label">{{item.note}}</span>
-            </div>
-            <div class="integration-note" ng-if="!marketHighlights.length"><i class="bi bi-info-circle"></i> {{marketFeedMessage}} <a href="#!/farmer/market">Open market prices</a></div>
-        </div>
-    </section>
 </div>
 
 <div class="desktop-dashboard d-none d-lg-block">
@@ -61,15 +51,10 @@
     </section>
 
     <section class="row g-3 mb-4">
-        <div class="col-xl-8"><article class="dashboard-panel h-100">
+        <div class="col-12"><article class="dashboard-panel h-100">
             <div class="panel-heading"><div><h2>Financial Performance</h2><p>Revenue vs expense across your recent crop years</p></div><select class="form-select form-select-sm w-auto" ng-model="summaryYearsCount" ng-change="updateFinancialSummary()"><option value="3">Last 3 years</option><option value="5">Last 5 years</option></select></div>
             <canvas id="yearlyPerformanceChart" height="112" aria-label="Revenue, expenses and net profit by year"></canvas>
             <div class="chart-legend"><span><i class="legend-revenue"></i>Revenue (sales)</span><span><i class="legend-expense"></i>Expenses (costs)</span><span><i class="legend-profit"></i>Net profit</span></div>
-        </article></div>
-        <div class="col-xl-4"><article class="dashboard-panel h-100">
-            <div class="panel-heading"><div><h2>Market & Crop Planning</h2><p>Government mandi observations and seasonal advice</p></div><a href="#!/farmer/market">Open market <i class="bi bi-arrow-up-right"></i></a></div>
-            <div class="integration-placeholder" ng-if="!marketFeedAvailable"><span class="integration-icon"><i class="bi bi-shop"></i></span><strong>Daily prices are waiting for the official data feed</strong><p>{{marketFeedMessage}}</p><a href="#!/farmer/market">View next-season crop guide</a></div>
-            <div class="integration-placeholder" ng-if="marketFeedAvailable"><span class="integration-icon"><i class="bi bi-calendar3"></i></span><strong>Check crop options for the upcoming season</strong><p>Compare state and soil based general crop guidance before sowing.</p><a href="#!/farmer/market">Open market and crop guide</a></div>
         </article></div>
     </section>
 
