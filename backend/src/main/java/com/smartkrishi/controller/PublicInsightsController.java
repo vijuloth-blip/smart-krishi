@@ -24,6 +24,8 @@ import java.util.Map;
 @RequestMapping("/api/public")
 public class PublicInsightsController {
     private static final String MARKET_RESOURCE = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070";
+    private static final int MARKET_PAGE_SIZE = 100;
+    private static final int ALL_MARKET_ROWS_CAP = 1000;
     private final RestClient restClient = RestClient.create();
     private final String dataGovApiKey;
 
@@ -35,7 +37,8 @@ public class PublicInsightsController {
     @SuppressWarnings("unchecked")
     public Map<String, Object> marketPrices(@RequestParam(required = false) String state,
                                              @RequestParam(required = false) String district,
-                                             @RequestParam(required = false) String commodity) {
+                                             @RequestParam(required = false) String commodity,
+                                             @RequestParam(defaultValue = "false") boolean all) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("source", "AGMARKNET / Open Government Data India");
         result.put("sourceUrl", "https://data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi");
@@ -51,41 +54,61 @@ public class PublicInsightsController {
         }
 
         try {
-            UriComponentsBuilder uri = UriComponentsBuilder.fromHttpUrl(MARKET_RESOURCE)
-                    .queryParam("api-key", dataGovApiKey)
-                    .queryParam("format", "json")
-                    .queryParam("limit", 100)
-                    .queryParam("sort[arrival_date]", "desc");
-            addFilter(uri, "state", state);
-            addFilter(uri, "district", district);
-            addFilter(uri, "commodity", commodity);
-            Map<String, Object> payload = restClient.get().uri(uri.build().encode().toUri())
-                    .retrieve().body(Map.class);
-            if (payload == null) {
-                result.put("message", "The market-data provider returned an empty response.");
-                return result;
-            }
-            Object rawRecords = payload.get("records");
             List<Map<String, Object>> records = new ArrayList<>();
-            if (rawRecords instanceof List<?> rawList) {
-                for (Object raw : rawList) {
-                    if (raw instanceof Map<?, ?> row) records.add(normalizeMarketRecord(row));
+            long reportedTotal = 0;
+            int rawRowsRead = 0;
+            int rowCap = all ? ALL_MARKET_ROWS_CAP : MARKET_PAGE_SIZE;
+            boolean providerError = false;
+            while (rawRowsRead < rowCap) {
+                int pageLimit = Math.min(MARKET_PAGE_SIZE, rowCap - rawRowsRead);
+                UriComponentsBuilder uri = UriComponentsBuilder.fromHttpUrl(MARKET_RESOURCE)
+                        .queryParam("api-key", dataGovApiKey)
+                        .queryParam("format", "json")
+                        .queryParam("offset", rawRowsRead)
+                        .queryParam("limit", pageLimit)
+                        .queryParam("sort[arrival_date]", "desc");
+                addFilter(uri, "state", state);
+                addFilter(uri, "district", district);
+                addFilter(uri, "commodity", commodity);
+                Map<String, Object> payload = restClient.get().uri(uri.build().encode().toUri())
+                        .retrieve().body(Map.class);
+                if (payload == null) {
+                    result.put("message", records.isEmpty()
+                            ? "The market-data provider returned an empty response."
+                            : "The provider returned partial results. Try again to load the remaining observations.");
+                    break;
                 }
+                providerError = payload.containsKey("message")
+                        || "error".equalsIgnoreCase(String.valueOf(payload.get("status")));
+                if (payload.get("total") != null) reportedTotal = parseLong(payload.get("total"), reportedTotal);
+                Object rawRecords = payload.get("records");
+                int pageRows = 0;
+                if (rawRecords instanceof List<?> rawList) {
+                    pageRows = rawList.size();
+                    for (Object raw : rawList) {
+                        if (raw instanceof Map<?, ?> row) records.add(normalizeMarketRecord(row));
+                    }
+                }
+                rawRowsRead += pageRows;
+                if (!all || pageRows < pageLimit || (reportedTotal > 0 && rawRowsRead >= reportedTotal)) break;
             }
             records.removeIf(row -> row.get("min_price") == null && row.get("modal_price") == null && row.get("max_price") == null);
             result.put("records", records);
-            result.put("total", payload.getOrDefault("total", records.size()));
+            result.put("total", reportedTotal > 0 ? reportedTotal : rawRowsRead);
             result.put("count", records.size());
+            result.put("truncated", all && reportedTotal > rawRowsRead);
             result.put("available", !records.isEmpty());
-            if (records.isEmpty() && (payload.containsKey("message") || "error".equalsIgnoreCase(String.valueOf(payload.get("status"))))) {
-                result.put("message", "AGMARKNET did not return price rows. Confirm that the dataset API is enabled and the key has access.");
-                result.put("apiAccessEnabled", false);
-                return result;
-            }
             result.put("apiAccessEnabled", true);
-            result.put("message", records.isEmpty()
-                    ? "No market rows were returned for these filters. Check the spelling or try a wider location."
-                    : "Latest available daily mandi observations. Prices update as markets report; this is not a live streaming quote.");
+            if (records.isEmpty() && providerError) {
+                result.put("apiAccessEnabled", false);
+                result.put("message", "AGMARKNET did not return price rows. Confirm that the dataset API is enabled and the key has access.");
+            } else if (records.isEmpty()) {
+                result.put("message", "No market rows were returned for these filters. Check the spelling or try a wider location.");
+            } else if (Boolean.TRUE.equals(result.get("truncated"))) {
+                result.put("message", "Latest available daily mandi observations. Showing up to 1,000 rows; narrow the search to view a smaller district or commodity result.");
+            } else {
+                result.put("message", "Latest available daily mandi observations. Prices update as markets report; this is not a live streaming quote.");
+            }
             return result;
         } catch (RestClientResponseException exception) {
             int status = exception.getStatusCode().value();
@@ -146,6 +169,14 @@ public class PublicInsightsController {
                     .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
         } catch (NumberFormatException ignored) {
             return null;
+        }
+    }
+
+    private long parseLong(Object value, long fallback) {
+        try {
+            return Long.parseLong(String.valueOf(value));
+        } catch (NumberFormatException ignored) {
+            return fallback;
         }
     }
 

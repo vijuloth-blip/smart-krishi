@@ -21,6 +21,7 @@ app.controller('MarketController', ['$scope', '$rootScope', 'ApiService', functi
     $scope.marketData = { records: [], available: false, configured: false, message: 'Loading official market data…' };
     $scope.cropGuide = { ideas: [], season: '', basis: '' };
     $scope.loadingMarket = false;
+    $scope.localPricesSubmitted = false;
     $scope.loadingGuide = false;
     $scope.staffVerifiedPrices = [];
 
@@ -154,18 +155,33 @@ app.controller('MarketController', ['$scope', '$rootScope', 'ApiService', functi
         });
     }
 
-    $scope.loadPrices = function() {
+    $scope.loadPrices = function(options) {
+        options = options || {};
         $scope.loadingMarket = true;
         var params = [];
         if ($scope.marketState) params.push('state=' + encodeURIComponent($scope.marketState));
         if ($scope.marketDistrict) params.push('district=' + encodeURIComponent($scope.marketDistrict));
         if ($scope.marketCrop) params.push('commodity=' + encodeURIComponent($scope.marketCrop));
+        if (options.allCommodities) params.push('all=true');
         ApiService.get('/farmer/market/verified-prices' + (params.length ? '?' + params.join('&') : '')).then(function(res) { $scope.staffVerifiedPrices = res.data || []; }, function() { $scope.staffVerifiedPrices = []; });
         ApiService.get('/public/market-prices' + (params.length ? '?' + params.join('&') : '')).then(function(res) {
             $scope.marketData = res.data || $scope.marketData;
         }, function() {
             $scope.marketData.message = 'Could not reach the official market-price service. Try again later.';
         }).finally(function() { $scope.loadingMarket = false; });
+    };
+
+    $scope.submitLocalPrices = function() {
+        if (!$scope.selectedLocationState || !$scope.selectedLocationDistrict) {
+            $scope.locationError = 'Choose a state and district, then submit to view local mandi prices.';
+            return;
+        }
+        $scope.locationError = '';
+        $scope.marketState = $scope.selectedLocationState.name;
+        $scope.marketDistrict = $scope.selectedLocationDistrict.name;
+        $scope.marketCrop = '';
+        $scope.localPricesSubmitted = true;
+        $scope.loadPrices({ allCommodities: true });
     };
 
     $scope.loadCropGuide = function() {
