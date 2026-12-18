@@ -20,6 +20,11 @@ Responsive farmer mobile web app and desktop FPO portal based on the Smart Krish
 - Frontend: from `frontend/`, run `npm install` then `npm start`; open `http://localhost:4200`.
 - Configure database credentials through environment variables or local Spring settings. Never commit passwords or database URLs containing passwords.
 
+## Android app and updates
+
+- The UI is JavaScript and the API is Spring Boot/Java. The Android app uses Capacitor to display the same responsive farmer/admin app at `https://namma-raitha-zspv.onrender.com`.
+- Render deploys updates from `main`. The installed app loads the currently deployed site, so web changes appear the next time it opens online. Each push to `main` also builds an installable debug APK and an unsigned release AAB in GitHub Actions; download them from the run's Artifacts section. The AAB needs a signing key before it can be submitted to Google Play. See [`mobile/README.md`](mobile/README.md) for local build instructions.
+
 ## Administrator access
 
 Set `SMARTKRISHI_ADMIN_EMAIL` and `SMARTKRISHI_ADMIN_PASSWORD` in the backend environment before startup. Use a unique password of at least 12 characters. Optional `SMARTKRISHI_ADMIN_NAME` and `SMARTKRISHI_ADMIN_PHONE` set the display name and phone. Startup creates an administrator when the email is unused, or resets the password for an existing administrator with that email. It will not promote a farmer account. While both bootstrap variables are set, startup removes past successful admin sign-in activity records; failed attempts are not recorded. Remove the bootstrap variables after confirming the administrator can sign in.

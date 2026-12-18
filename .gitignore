@@ -5,3 +5,7 @@
 .env
 .env.*
 tmp/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/**/build/
+mobile/signing/
