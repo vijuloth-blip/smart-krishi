@@ -1,7 +1,22 @@
 <div class="profile-banner mb-4">
-    <div class="profile-avatar"><i class="bi bi-person"></i></div>
+    <div class="profile-photo-column">
+        <img ng-if="profilePhotoPreview || profilePhoto" class="profile-avatar profile-avatar-photo" ng-src="{{profilePhotoPreview || profilePhoto}}" alt="{{currentUser.fullName}} profile photo">
+        <div ng-if="!profilePhotoPreview && !profilePhoto" class="profile-avatar"><i class="bi bi-person"></i></div>
+        <label class="btn btn-outline-success btn-sm profile-photo-choose">
+            <i class="bi bi-camera me-1"></i>{{profilePhoto ? 'Change photo' : 'Upload photo'}}
+            <input class="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" profile-photo-picker aria-label="Choose a profile photo">
+        </label>
+        <button class="btn btn-primary-green btn-sm" type="button" ng-if="profilePhotoPreview" ng-click="saveProfilePhoto()" ng-disabled="photoSaving">
+            <span ng-if="!photoSaving">Save photo</span><span ng-if="photoSaving">Saving…</span>
+        </button>
+        <button class="btn btn-light btn-sm" type="button" ng-if="profilePhotoPreview" ng-click="cancelProfilePhoto()" ng-disabled="photoSaving">Cancel</button>
+        <button class="btn btn-link btn-sm text-danger" type="button" ng-if="profilePhoto && !profilePhotoPreview" ng-click="removeProfilePhoto()" ng-disabled="photoSaving">Remove photo</button>
+        <small class="profile-photo-help">JPEG, PNG or WebP. Saved securely to your account.</small>
+    </div>
     <div><div class="eyebrow">FARMER PROFILE</div><h1 class="page-title mb-1">{{currentUser.fullName}}</h1><p class="text-muted mb-0">{{currentUser.village}}<span ng-if="currentUser.district">, {{currentUser.district}}</span><span ng-if="currentUser.state">, {{currentUser.state}}</span> · {{currentUser.email}}</p></div>
 </div>
+<div class="alert alert-danger py-2 small" ng-if="photoError" role="alert">{{photoError}}</div>
+<div class="alert alert-success py-2 small" ng-if="photoMessage" role="status">{{photoMessage}}</div>
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <h2 class="section-title mb-0">Land Parcels & Soil Profile</h2>
     <div class="d-flex flex-wrap gap-2">

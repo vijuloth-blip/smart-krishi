@@ -37,7 +37,8 @@
         </nav>
         <div class="sidebar-account mt-auto">
             <a href="#!/farmer/profile" class="account-card" ng-if="currentUser.role === 'FARMER'">
-                <span class="avatar"><i class="bi bi-person"></i></span>
+                <img ng-if="profilePhotoData" class="avatar avatar-photo" ng-src="{{profilePhotoData}}" alt="">
+                <span class="avatar" ng-if="!profilePhotoData"><i class="bi bi-person"></i></span>
                 <span class="account-copy"><strong>{{currentUser.fullName}}</strong><small>{{currentUser.village || currentUser.district || 'Farmer profile'}}</small></span>
                 <i class="bi bi-gear"></i>
             </a>
@@ -54,7 +55,7 @@
             <a class="mobile-brand" href="#!/{{currentUser.role === 'FARMER' ? 'farmer/dashboard' : 'admin/dashboard'}}"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</a>
             <div class="mobile-header-actions" aria-label="Account and app link actions">
                 <button class="header-link-button" type="button" ng-click="copySmartKrishiLink()" aria-label="Copy Smart Krishi link" title="Copy app link"><i class="bi bi-link-45deg"></i></button>
-                <a class="mobile-profile-button" href="#!/farmer/profile" ng-if="currentUser.role === 'FARMER'" aria-label="Profile"><i class="bi bi-person-circle"></i></a>
+                <a class="mobile-profile-button" href="#!/farmer/profile" ng-if="currentUser.role === 'FARMER'" aria-label="Profile"><img ng-if="profilePhotoData" class="mobile-avatar-photo" ng-src="{{profilePhotoData}}" alt=""><i ng-if="!profilePhotoData" class="bi bi-person-circle"></i></a>
                 <button class="mobile-profile-button" ng-if="currentUser.role !== 'FARMER'" ng-click="logout()" aria-label="Log out"><i class="bi bi-box-arrow-right"></i></button>
             </div>
         </header>

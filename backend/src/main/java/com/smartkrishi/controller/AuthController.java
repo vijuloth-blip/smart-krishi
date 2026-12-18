@@ -6,6 +6,13 @@ import com.smartkrishi.repository.ActivityLogRepository;
 import com.smartkrishi.repository.UserRepository;
 import com.smartkrishi.service.AuthTokenService;
 import com.smartkrishi.service.PasswordLoginService;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.util.Base64;
+import java.util.Iterator;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
@@ -13,6 +20,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+    private static final int MAX_PROFILE_PHOTO_BYTES = 350 * 1024;
+    private static final String PROFILE_PHOTO_PREFIX = "data:image/jpeg;base64,";
 
     private final UserRepository userRepository;
     private final ActivityLogRepository activityLogRepository;
@@ -84,6 +93,76 @@ public class AuthController {
     @GetMapping("/me")
     public User me(@RequestHeader("X-Auth-Token") String token) {
         return authTokenService.requireUser(token);
+    }
+
+    @GetMapping("/profile-photo")
+    public Map<String, String> profilePhoto(@RequestHeader("X-Auth-Token") String token) {
+        User user = authTokenService.requireUser(token);
+        return Map.of("profilePhoto", user.getProfilePhotoData() == null ? "" : user.getProfilePhotoData());
+    }
+
+    @PostMapping("/profile-photo")
+    public Map<String, String> saveProfilePhoto(@RequestHeader("X-Auth-Token") String token,
+                                                @RequestBody Map<String, String> req) {
+        User user = authTokenService.requireUser(token);
+        user.setProfilePhotoData(validateProfilePhoto(req.get("profilePhoto")));
+        userRepository.save(user);
+        activityLogRepository.save(new ActivityLog(user.getFullName(), user.getRole(),
+                "PROFILE_PHOTO_UPDATED", "Updated their profile photo"));
+        return Map.of("message", "Profile photo saved.", "profilePhoto", user.getProfilePhotoData());
+    }
+
+    @DeleteMapping("/profile-photo")
+    public Map<String, String> removeProfilePhoto(@RequestHeader("X-Auth-Token") String token) {
+        User user = authTokenService.requireUser(token);
+        user.setProfilePhotoData(null);
+        userRepository.save(user);
+        activityLogRepository.save(new ActivityLog(user.getFullName(), user.getRole(),
+                "PROFILE_PHOTO_REMOVED", "Removed their profile photo"));
+        return Map.of("message", "Profile photo removed.");
+    }
+
+    private String validateProfilePhoto(String photoData) {
+        if (photoData == null || !photoData.startsWith(PROFILE_PHOTO_PREFIX)) {
+            throw new IllegalArgumentException("Choose a valid photo to upload.");
+        }
+        String encoded = photoData.substring(PROFILE_PHOTO_PREFIX.length());
+        if (encoded.length() > (MAX_PROFILE_PHOTO_BYTES * 4L / 3L) + 8) {
+            throw new IllegalArgumentException("Photo is too large. Choose another image.");
+        }
+
+        final byte[] imageBytes;
+        try {
+            imageBytes = Base64.getDecoder().decode(encoded);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("The selected photo could not be read.");
+        }
+        if (imageBytes.length == 0 || imageBytes.length > MAX_PROFILE_PHOTO_BYTES) {
+            throw new IllegalArgumentException("Photo must be smaller than 350 KB after resizing.");
+        }
+
+        try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(imageBytes))) {
+            if (input == null) throw new IllegalArgumentException("Choose a valid JPEG photo.");
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+            if (!readers.hasNext()) throw new IllegalArgumentException("Choose a valid JPEG photo.");
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(input, true, true);
+                if (!"JPEG".equalsIgnoreCase(reader.getFormatName())) {
+                    throw new IllegalArgumentException("Photo must be a JPEG image.");
+                }
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+                if (width < 1 || height < 1 || width > 1024 || height > 1024 || reader.read(0) == null) {
+                    throw new IllegalArgumentException("Photo dimensions must be 1024 × 1024 pixels or smaller.");
+                }
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException ex) {
+            throw new IllegalArgumentException("Choose a valid JPEG photo.");
+        }
+        return PROFILE_PHOTO_PREFIX + Base64.getEncoder().encodeToString(imageBytes);
     }
 
     private String normalizePhone(String value) {

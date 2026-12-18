@@ -50,11 +50,35 @@ app.config(['$routeProvider', '$httpProvider', function($routeProvider, $httpPro
 
 app.controller('MainController', ['$scope', '$rootScope', '$location', 'ApiService',
 function($scope, $rootScope, $location, ApiService) {
+    var profilePhotoToken = null;
+
     function loadUser() {
         var raw = localStorage.getItem('sk_user') || sessionStorage.getItem('sk_user');
         $rootScope.currentUser = raw ? JSON.parse(raw) : null;
     }
+
+    function currentToken() {
+        return localStorage.getItem('sk_token') || sessionStorage.getItem('sk_token');
+    }
+
+    function loadProfilePhoto() {
+        var token = currentToken();
+        if (!token) {
+            profilePhotoToken = null;
+            $rootScope.profilePhotoData = '';
+            return;
+        }
+        if (profilePhotoToken === token) return;
+        profilePhotoToken = token;
+        ApiService.get('/auth/profile-photo').then(function(res) {
+            if (currentToken() === token) $rootScope.profilePhotoData = (res.data && res.data.profilePhoto) || '';
+        }, function() {
+            if (currentToken() === token) $rootScope.profilePhotoData = '';
+        });
+    }
+
     loadUser();
+    loadProfilePhoto();
 
     $scope.isLoggedIn = function() {
         return !!(localStorage.getItem('sk_token') || sessionStorage.getItem('sk_token')) && !!$rootScope.currentUser;
@@ -104,6 +128,8 @@ function($scope, $rootScope, $location, ApiService) {
             localStorage.removeItem('sk_token');
             localStorage.removeItem('sk_user');
             $rootScope.currentUser = null;
+            $rootScope.profilePhotoData = '';
+            profilePhotoToken = null;
             sessionStorage.removeItem('sk_token');
             sessionStorage.removeItem('sk_user');
             $location.path('/login');
@@ -112,6 +138,7 @@ function($scope, $rootScope, $location, ApiService) {
 
     $rootScope.$on('$routeChangeStart', function(event, next) {
         loadUser();
+        loadProfilePhoto();
         var publicPaths = ['/login', '/admin/login', '/register'];
         var target = next.$$route ? next.$$route.originalPath : '/login';
         var loggedIn = $scope.isLoggedIn();

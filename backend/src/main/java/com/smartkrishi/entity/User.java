@@ -42,6 +42,10 @@ public class User {
     @Column(length = 100)
     private String state;
 
+    @JsonIgnore
+    @Column(name = "profile_photo_data", columnDefinition = "TEXT")
+    private String profilePhotoData;
+
     @Column(nullable = false)
     private Boolean active = true;
 
@@ -77,6 +81,9 @@ public class User {
     public void setDistrict(String district) { this.district = district; }
     public String getState() { return state; }
     public void setState(String state) { this.state = state; }
+    @JsonIgnore
+    public String getProfilePhotoData() { return profilePhotoData; }
+    public void setProfilePhotoData(String profilePhotoData) { this.profilePhotoData = profilePhotoData; }
     public Boolean getActive() { return active; }
     public void setActive(Boolean active) { this.active = active; }
     public Boolean getDeleted() { return Boolean.TRUE.equals(deleted); }
