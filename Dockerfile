@@ -7,9 +7,10 @@ COPY frontend/index.html ./frontend/index.html
 COPY frontend/css ./frontend/css
 COPY frontend/js ./frontend/js
 COPY frontend/views ./frontend/views
+COPY frontend/assets ./frontend/assets
 RUN mkdir -p src/main/resources/static \
     && cp frontend/index.html src/main/resources/static/index.html \
-    && cp -R frontend/css frontend/js frontend/views src/main/resources/static/ \
+    && cp -R frontend/css frontend/js frontend/views frontend/assets src/main/resources/static/ \
     && mvn -B -DskipTests package
 
 FROM eclipse-temurin:21-jre
