@@ -38,6 +38,12 @@ public class CropSale {
     @Column(length = 150)
     private String buyerOrMandi;
 
+    @Column(length = 50)
+    private String qualityGrade;
+
+    @Column(length = 20)
+    private String paymentStatus = "PENDING";
+
     @Column(length = 400)
     private String notes;
 
@@ -64,6 +70,10 @@ public class CropSale {
     public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }
     public String getBuyerOrMandi() { return buyerOrMandi; }
     public void setBuyerOrMandi(String buyerOrMandi) { this.buyerOrMandi = buyerOrMandi; }
+    public String getQualityGrade() { return qualityGrade; }
+    public void setQualityGrade(String qualityGrade) { this.qualityGrade = qualityGrade; }
+    public String getPaymentStatus() { return paymentStatus == null ? "PENDING" : paymentStatus; }
+    public void setPaymentStatus(String paymentStatus) { this.paymentStatus = paymentStatus; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
     public LocalDateTime getCreatedAt() { return createdAt; }

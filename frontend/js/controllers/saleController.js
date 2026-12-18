@@ -2,7 +2,11 @@ app.controller('SaleController', ['$scope', 'ApiService', function($scope, ApiSe
     $scope.sales = [];
     $scope.crops = [];
     $scope.searchText = '';
-    $scope.form = { unit: 'Quintal', saleDate: new Date() };
+    $scope.cropFilter = '';
+    $scope.yearFilter = '';
+    $scope.paymentFilter = '';
+    $scope.years = [];
+    $scope.form = { unit: 'Quintal', paymentStatus: 'PENDING', saleDate: new Date() };
     $scope.message = '';
     $scope.error = '';
 
@@ -18,17 +22,43 @@ app.controller('SaleController', ['$scope', 'ApiService', function($scope, ApiSe
     }
 
     function loadSales() {
-        ApiService.get('/sales').then(function(res) { $scope.sales = res.data; });
+        ApiService.get('/sales').then(function(res) {
+            $scope.sales = res.data;
+            var seen = {};
+            $scope.years = $scope.sales.map(function(s) { return String(s.saleDate || '').slice(0, 4); })
+                .filter(function(year) { if (!year || seen[year]) return false; seen[year] = true; return true; })
+                .sort().reverse();
+        });
     }
     ApiService.get('/crops').then(function(res) { $scope.crops = res.data; });
     loadSales();
 
     $scope.filterSale = function(s) {
+        if ($scope.cropFilter && String(s.cropRecord && s.cropRecord.id) !== String($scope.cropFilter)) return false;
+        if ($scope.yearFilter && String(s.saleDate || '').slice(0, 4) !== String($scope.yearFilter)) return false;
+        if ($scope.paymentFilter && String(s.paymentStatus || 'PENDING').toUpperCase() !== $scope.paymentFilter) return false;
         if (!$scope.searchText) return true;
         var q = $scope.searchText.toLowerCase();
         var cropName = s.cropRecord ? s.cropRecord.cropName : '';
-        var hay = [s.saleDate, cropName, s.buyerOrMandi, s.unit, s.notes, s.totalAmount].join(' ').toLowerCase();
+        var hay = [s.saleDate, cropName, s.buyerOrMandi, s.qualityGrade, s.paymentStatus, s.unit, s.notes, s.totalAmount].join(' ').toLowerCase();
         return hay.indexOf(q) !== -1;
+    };
+
+    $scope.clearFilters = function() {
+        $scope.cropFilter = '';
+        $scope.yearFilter = '';
+        $scope.paymentFilter = '';
+        $scope.searchText = '';
+    };
+
+    $scope.updatePaymentStatus = function(s) {
+        ApiService.patch('/sales/' + s.id + '/payment-status', { paymentStatus: s.paymentStatus }).then(function(res) {
+            s.paymentStatus = res.data.paymentStatus;
+            $scope.message = 'Sale payment status updated.';
+        }, function(err) {
+            $scope.error = (err.data && err.data.error) ? err.data.error : 'Could not update payment status.';
+            loadSales();
+        });
     };
 
     $scope.addSale = function() {
@@ -41,11 +71,13 @@ app.controller('SaleController', ['$scope', 'ApiService', function($scope, ApiSe
             unit: $scope.form.unit || 'Quintal',
             pricePerUnit: $scope.form.pricePerUnit,
             buyerOrMandi: $scope.form.buyerOrMandi || 'Local APMC Mandi',
+            qualityGrade: $scope.form.qualityGrade || '',
+            paymentStatus: $scope.form.paymentStatus || 'PENDING',
             notes: $scope.form.notes || ''
         };
         ApiService.post('/sales', payload).then(function() {
             $scope.message = 'Crop sale income recorded!';
-            $scope.form = { unit: 'Quintal', saleDate: new Date() };
+            $scope.form = { unit: 'Quintal', paymentStatus: 'PENDING', saleDate: new Date() };
             loadSales();
         }, function(err) {
             $scope.error = (err.data && err.data.error) ? err.data.error : 'Failed to record sale.';

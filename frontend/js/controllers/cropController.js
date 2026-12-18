@@ -8,6 +8,10 @@ app.controller('CropController', ['$scope', 'ApiService', function($scope, ApiSe
     $scope.error = '';
     $scope.searchText = '';
     $scope.statusFilter = '';
+    $scope.farmFilter = '';
+    $scope.seasonFilter = '';
+    $scope.yearFilter = '';
+    $scope.years = [];
 
     function toIsoDate(val) {
         if (!val) return null;
@@ -31,7 +35,13 @@ app.controller('CropController', ['$scope', 'ApiService', function($scope, ApiSe
     }
 
     function loadAll() {
-        ApiService.get('/crops').then(function(res) { $scope.crops = res.data; });
+        ApiService.get('/crops').then(function(res) {
+            $scope.crops = res.data;
+            var seen = {};
+            $scope.years = $scope.crops.map(function(c) { return String(c.sowingDate || '').slice(0, 4); })
+                .filter(function(year) { if (!year || seen[year]) return false; seen[year] = true; return true; })
+                .sort().reverse();
+        });
         ApiService.get('/farms').then(function(res) { $scope.farms = res.data; });
         ApiService.get('/crops/catalog').then(function(res) { $scope.catalog = res.data; });
     }
@@ -39,10 +49,21 @@ app.controller('CropController', ['$scope', 'ApiService', function($scope, ApiSe
 
     $scope.filterCrop = function(c) {
         if ($scope.statusFilter && c.status !== $scope.statusFilter) return false;
+        if ($scope.farmFilter && String(c.farmId) !== String($scope.farmFilter)) return false;
+        if ($scope.seasonFilter && c.season !== $scope.seasonFilter) return false;
+        if ($scope.yearFilter && String(c.sowingDate || '').slice(0, 4) !== String($scope.yearFilter)) return false;
         if (!$scope.searchText) return true;
         var q = $scope.searchText.toLowerCase();
         var hay = [c.cropName, c.variety, c.farmName, c.season, c.status, c.notes].join(' ').toLowerCase();
         return hay.indexOf(q) !== -1;
+    };
+
+    $scope.clearFilters = function() {
+        $scope.statusFilter = '';
+        $scope.farmFilter = '';
+        $scope.seasonFilter = '';
+        $scope.yearFilter = '';
+        $scope.searchText = '';
     };
 
     $scope.saveCrop = function() {

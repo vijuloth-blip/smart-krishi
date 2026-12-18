@@ -45,6 +45,11 @@ public class FarmController {
         farm.setTotalAreaAcres(new BigDecimal(String.valueOf(req.get("totalAreaAcres"))));
         farm.setSoilType(String.valueOf(req.getOrDefault("soilType", "Black Soil")));
         farm.setIrrigationType(String.valueOf(req.getOrDefault("irrigationType", "Borewell")));
+        farm.setSurveyNumber(String.valueOf(req.getOrDefault("surveyNumber", "")).trim());
+        farm.setSoilNitrogen(decimalOrNull(req.get("soilNitrogen")));
+        farm.setSoilPhosphorus(decimalOrNull(req.get("soilPhosphorus")));
+        farm.setSoilPotassium(decimalOrNull(req.get("soilPotassium")));
+        farm.setSoilPh(decimalOrNull(req.get("soilPh")));
 
         Farm saved = farmRepository.save(farm);
         activityLogRepository.save(new ActivityLog(farmer.getFullName(), farmer.getRole(), "ADD_FARM",
@@ -71,6 +76,13 @@ public class FarmController {
         }
         farm.setSoilType(String.valueOf(req.getOrDefault("soilType", farm.getSoilType())));
         farm.setIrrigationType(String.valueOf(req.getOrDefault("irrigationType", farm.getIrrigationType())));
+        if (req.containsKey("surveyNumber")) {
+            farm.setSurveyNumber(String.valueOf(req.getOrDefault("surveyNumber", "")).trim());
+        }
+        if (req.containsKey("soilNitrogen")) farm.setSoilNitrogen(decimalOrNull(req.get("soilNitrogen")));
+        if (req.containsKey("soilPhosphorus")) farm.setSoilPhosphorus(decimalOrNull(req.get("soilPhosphorus")));
+        if (req.containsKey("soilPotassium")) farm.setSoilPotassium(decimalOrNull(req.get("soilPotassium")));
+        if (req.containsKey("soilPh")) farm.setSoilPh(decimalOrNull(req.get("soilPh")));
         return farmRepository.save(farm);
     }
 
@@ -84,5 +96,10 @@ public class FarmController {
         }
         farmRepository.delete(farm);
         return Map.of("message", "Farm deleted successfully");
+    }
+
+    private BigDecimal decimalOrNull(Object value) {
+        if (value == null || String.valueOf(value).trim().isEmpty()) return null;
+        return new BigDecimal(String.valueOf(value).trim());
     }
 }

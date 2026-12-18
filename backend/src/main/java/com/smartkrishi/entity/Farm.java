@@ -36,6 +36,21 @@ public class Farm {
     @Column(length = 60)
     private String irrigationType; // Borewell, Canal, Drip, Sprinkler, Rainfed
 
+    @Column(length = 80)
+    private String surveyNumber;
+
+    @Column(precision = 8, scale = 2)
+    private BigDecimal soilNitrogen;
+
+    @Column(precision = 8, scale = 2)
+    private BigDecimal soilPhosphorus;
+
+    @Column(precision = 8, scale = 2)
+    private BigDecimal soilPotassium;
+
+    @Column(precision = 4, scale = 2)
+    private BigDecimal soilPh;
+
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -59,6 +74,16 @@ public class Farm {
     public void setSoilType(String soilType) { this.soilType = soilType; }
     public String getIrrigationType() { return irrigationType; }
     public void setIrrigationType(String irrigationType) { this.irrigationType = irrigationType; }
+    public String getSurveyNumber() { return surveyNumber; }
+    public void setSurveyNumber(String surveyNumber) { this.surveyNumber = surveyNumber; }
+    public BigDecimal getSoilNitrogen() { return soilNitrogen; }
+    public void setSoilNitrogen(BigDecimal soilNitrogen) { this.soilNitrogen = soilNitrogen; }
+    public BigDecimal getSoilPhosphorus() { return soilPhosphorus; }
+    public void setSoilPhosphorus(BigDecimal soilPhosphorus) { this.soilPhosphorus = soilPhosphorus; }
+    public BigDecimal getSoilPotassium() { return soilPotassium; }
+    public void setSoilPotassium(BigDecimal soilPotassium) { this.soilPotassium = soilPotassium; }
+    public BigDecimal getSoilPh() { return soilPh; }
+    public void setSoilPh(BigDecimal soilPh) { this.soilPh = soilPh; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

@@ -233,6 +233,15 @@ public class AdminController {
         return saved;
     }
 
+    @PatchMapping("/crop-catalog/{id}/toggle")
+    public CropMaster toggleCatalogCrop(@RequestHeader("X-Auth-Token") String token, @PathVariable Long id) {
+        authTokenService.requireAdmin(token);
+        CropMaster crop = cropMasterRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Crop not found in catalog."));
+        crop.setActive(!Boolean.TRUE.equals(crop.getActive()));
+        return cropMasterRepository.save(crop);
+    }
+
     @DeleteMapping("/crop-catalog/{id}")
     public Map<String, String> deleteCatalogCrop(@RequestHeader("X-Auth-Token") String token, @PathVariable Long id) {
         authTokenService.requireAdmin(token);

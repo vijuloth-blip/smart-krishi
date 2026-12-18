@@ -1,27 +1,19 @@
-# SMART KRISHI – Farmer Expense and Crop Management System
+# Smart Krishi / Namma Raitha
 
-## Technology Stack
-- **Backend**: Java 21, Spring Boot 3.3.4, Spring Data JPA, Maven (IntelliJ IDEA)
-- **Frontend**: Node.js + Express, AngularJS 1.8.2, HTML5, CSS3 (Bootstrap 5), JavaScript, TypeScript (`models.ts`), Chart.js
-- **Database**: MySQL 8.x (MySQL Workbench)
+Farmer crop, farm, expense, sales, and profitability management for phone and desktop browsers. The same responsive web app provides the mobile-friendly interface; this repository does not contain a separate native Android or iOS application.
 
-## How to Run
-1. **Backend (IntelliJ IDEA)**:
-   - Open `backend/` as a Maven project (Java 21).
-   - Check MySQL username/password in `backend/src/main/resources/application.properties`.
-   - Run `com.smartkrishi.SmartKrishiApplication` (port `8080`).
-2. **Frontend (Node.js Command Line - Auto Opens Browser)**:
-   ```powershell
-   cd SMART_KRISHI\frontend
-   npm.cmd install
-   npm.cmd start
-   ```
-   Your browser will automatically open **`http://localhost:4200`**.
+## Run locally
 
-## Deploy to Render
-The repository includes a Render Blueprint and Dockerfile. The Blueprint creates a Render project named **Namma Raitha**, serves the frontend and Spring Boot API together, and connects a PostgreSQL database.
+- Backend: open `backend/` as a Maven project with Java 21 and run `com.smartkrishi.SmartKrishiApplication`.
+- Frontend: from `frontend/`, run `npm install` then `npm start`; open `http://localhost:4200`.
+- Configure the database and credentials through local environment variables or the Spring configuration files. Never commit passwords or database URLs containing passwords.
 
-To deploy it, connect the GitHub repository to Render and create a Blueprint from `render.yaml`. The included configuration uses Render's free web service and free Postgres plan for a demo. Free Postgres expires after 30 days; after the 14-day upgrade period, Render deletes its data. Do not use this plan for important farmer records. Choose a paid database plan for persistent data.
+## Create the first administrator
 
-To use an external PostgreSQL provider such as Neon, set `SPRING_DATASOURCE_URL` on the Render web service to the provider's JDBC URL. Keep credentials in Render environment settings, not in the repository. The Render database settings remain as a fallback if this variable is removed.
+The public registration flow is for farmer accounts. Set `SMARTKRISHI_ADMIN_EMAIL` and `SMARTKRISHI_ADMIN_PASSWORD` in the backend environment before startup. Use a unique password of at least 12 characters. Optional `SMARTKRISHI_ADMIN_NAME` and `SMARTKRISHI_ADMIN_PHONE` values set the display name and phone. Startup creates an admin only when that email is unused and stores a BCrypt password hash. It will not promote a farmer account. Remove the bootstrap variables after the account is created.
 
+## Blueprint features
+
+Farm plots support survey numbers, soil N-P-K and pH, irrigation, and location details. Crop, expense, and sales screens have relevant search and filters. Sales track grade and payment status; dashboards and reports summarize revenue, expenses, profit, and profit per acre over five calendar years. Reports can be printed or saved as PDF from the browser. Crop choices cover millets, pulses, oilseeds, spices, specialty grains, horticulture, and medicinal/aromatic crops.
+
+Live mandi prices, weather alerts, SMS/OTP delivery, and government scheme data require provider/API configuration. The current project records farm, crop, and financial history but does not include live integrations or offline synchronization.

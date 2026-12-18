@@ -1,13 +1,21 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <h4 class="fw-bold text-success mb-0">Crop Profitability & Profit/Loss Statement</h4>
-    <div class="d-flex gap-2 no-print">
+    <div class="d-flex flex-wrap gap-2 no-print">
+        <select class="form-select form-select-sm w-auto" ng-model="farmFilter"><option value="">All Farms</option><option ng-repeat="f in farms" value="{{f.id}}">{{f.farmName}}</option></select>
+        <select class="form-select form-select-sm w-auto" ng-model="seasonFilter"><option value="">All Seasons</option><option>Kharif</option><option>Rabi</option><option>Zaid</option></select>
+        <select class="form-select form-select-sm w-auto" ng-model="yearFilter"><option value="">All Crop Years</option><option ng-repeat="y in years" value="{{y}}">{{y}}</option></select>
         <div class="input-group input-group-sm search-box">
             <span class="input-group-text"><i class="bi bi-search"></i></span>
-            <input type="text" class="form-control" ng-model="searchText" placeholder="Search crop, farm, season...">
-            <button class="btn btn-outline-secondary" type="button" ng-if="searchText" ng-click="searchText = ''"><i class="bi bi-x"></i></button>
+            <input type="text" class="form-control" ng-model="searchText" placeholder="Search crop or farm...">
+            <button class="btn btn-outline-secondary" type="button" ng-if="searchText || farmFilter || seasonFilter || yearFilter" ng-click="clearFilters()"><i class="bi bi-x"></i></button>
         </div>
-        <button class="btn btn-outline-success btn-sm" ng-click="printReport()"><i class="bi bi-printer me-1"></i>Print Report</button>
+        <button class="btn btn-outline-success btn-sm" ng-click="printReport()"><i class="bi bi-file-earmark-pdf me-1"></i>Save / Print PDF</button>
     </div>
+</div>
+<div class="card card-modern p-3 mb-4">
+    <h6 class="fw-bold mb-0">Five-Year Revenue, Expense & Net Profit</h6>
+    <small class="text-muted mb-2">Figures use the date of each recorded sale and expense. Net profit per acre uses area sown in that calendar year.</small>
+    <canvas id="reportYearlyChart" height="110" aria-label="Five-year farm financial performance chart"></canvas>
 </div>
 <div class="card card-modern p-4">
     <div class="row text-center mb-4 g-3">

@@ -15,6 +15,8 @@ function($scope, $location, ApiService) {
     $scope.searchText = '';
     $scope.statusFilter = 'ALL'; // ALL, ACTIVE, INACTIVE
     $scope.roleFilter = 'ALL';   // ALL, FARMER, ADMIN
+    $scope.categoryStatusFilter = 'ALL';
+    $scope.catalogStatusFilter = 'ALL';
     $scope.farmerTab = 'ACTIVE'; // ACTIVE or DELETED
 
     // Edit Farmer Modal state
@@ -66,12 +68,16 @@ function($scope, $location, ApiService) {
     };
 
     $scope.filterCategory = function(c) {
+        if ($scope.categoryStatusFilter === 'ACTIVE' && !c.active) return false;
+        if ($scope.categoryStatusFilter === 'DISABLED' && c.active) return false;
         if (!$scope.searchText) return true;
         var q = $scope.searchText.toLowerCase();
         return ((c.name || '') + ' ' + (c.description || '')).toLowerCase().indexOf(q) !== -1;
     };
 
     $scope.filterCatalog = function(c) {
+        if ($scope.catalogStatusFilter === 'ACTIVE' && !c.active) return false;
+        if ($scope.catalogStatusFilter === 'DISABLED' && c.active) return false;
         if (!$scope.searchText) return true;
         var q = $scope.searchText.toLowerCase();
         var hay = [c.cropName, c.cropType, c.idealSeason, c.recommendedSoil, c.description].join(' ').toLowerCase();
@@ -195,5 +201,9 @@ function($scope, $location, ApiService) {
         if (confirm('Remove crop from catalog?')) {
             ApiService.delete('/admin/crop-catalog/' + id).then(function() { loadCatalog(); });
         }
+    };
+
+    $scope.toggleCatalogCrop = function(c) {
+        ApiService.patch('/admin/crop-catalog/' + c.id + '/toggle').then(function() { loadCatalog(); });
     };
 }]);

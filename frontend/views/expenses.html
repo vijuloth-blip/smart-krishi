@@ -38,10 +38,16 @@
                         <option value="">All Crops</option>
                         <option ng-repeat="c in crops" value="{{c.id}}">{{c.cropName}} ({{c.farmName}})</option>
                     </select>
+                    <select class="form-select form-select-sm w-auto" ng-model="filterCategoryId">
+                        <option value="">All Categories</option>
+                        <option ng-repeat="cat in categories" value="{{cat.id}}">{{cat.name}}</option>
+                    </select>
+                    <input type="date" class="form-control form-control-sm w-auto" ng-model="dateFrom" aria-label="Expenses from date" title="From date">
+                    <input type="date" class="form-control form-control-sm w-auto" ng-model="dateTo" aria-label="Expenses to date" title="To date">
                     <div class="input-group input-group-sm search-box">
                         <span class="input-group-text"><i class="bi bi-search"></i></span>
                         <input type="text" class="form-control" ng-model="searchText" placeholder="Search item, category, mode, date...">
-                        <button class="btn btn-outline-secondary" type="button" ng-if="searchText" ng-click="searchText = ''"><i class="bi bi-x"></i></button>
+                        <button class="btn btn-outline-secondary" type="button" ng-if="searchText || filterCropId || filterCategoryId || dateFrom || dateTo" ng-click="clearFilters()"><i class="bi bi-x"></i></button>
                     </div>
                 </div>
                 <div class="fw-bold text-danger">Total: ₹ {{totalShown() | number:2}}</div>

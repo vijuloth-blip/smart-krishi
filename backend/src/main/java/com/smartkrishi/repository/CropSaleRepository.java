@@ -10,6 +10,7 @@ import java.util.List;
 public interface CropSaleRepository extends JpaRepository<CropSale, Long> {
     List<CropSale> findByFarmerIdOrderBySaleDateDesc(Long farmerId);
     List<CropSale> findByCropRecordIdOrderBySaleDateDesc(Long cropRecordId);
+    List<CropSale> findByFarmerIdAndCropRecordIdOrderBySaleDateDesc(Long farmerId, Long cropRecordId);
 
     @Query("SELECT COALESCE(SUM(s.totalAmount), 0) FROM CropSale s WHERE s.farmer.id = :farmerId")
     BigDecimal sumTotalAmountByFarmerId(@Param("farmerId") Long farmerId);

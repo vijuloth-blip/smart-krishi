@@ -3,6 +3,9 @@ app.controller('ExpenseController', ['$scope', 'ApiService', function($scope, Ap
     $scope.crops = [];
     $scope.categories = [];
     $scope.filterCropId = '';
+    $scope.filterCategoryId = '';
+    $scope.dateFrom = '';
+    $scope.dateTo = '';
     $scope.searchText = '';
     $scope.form = { paymentMode: 'Cash', expenseDate: new Date() };
     $scope.message = '';
@@ -30,12 +33,28 @@ app.controller('ExpenseController', ['$scope', 'ApiService', function($scope, Ap
     $scope.filterChanged = function() { loadData(); };
 
     $scope.filterExpense = function(e) {
+        if ($scope.filterCropId && String(e.cropRecord && e.cropRecord.id) !== String($scope.filterCropId)) return false;
+        if ($scope.filterCategoryId && String(e.category && e.category.id) !== String($scope.filterCategoryId)) return false;
+        var date = String(e.expenseDate || '').slice(0, 10);
+        var dateFrom = $scope.dateFrom instanceof Date ? localDate($scope.dateFrom) : String($scope.dateFrom || '').slice(0, 10);
+        var dateTo = $scope.dateTo instanceof Date ? localDate($scope.dateTo) : String($scope.dateTo || '').slice(0, 10);
+        if (dateFrom && date < dateFrom) return false;
+        if (dateTo && date > dateTo) return false;
         if (!$scope.searchText) return true;
         var q = $scope.searchText.toLowerCase();
         var cropName = e.cropRecord ? e.cropRecord.cropName : '';
         var catName = e.category ? e.category.name : '';
         var hay = [e.expenseDate, cropName, catName, e.title, e.paymentMode, e.amount].join(' ').toLowerCase();
         return hay.indexOf(q) !== -1;
+    };
+
+    $scope.clearFilters = function() {
+        $scope.filterCropId = '';
+        $scope.filterCategoryId = '';
+        $scope.dateFrom = '';
+        $scope.dateTo = '';
+        $scope.searchText = '';
+        loadData();
     };
 
     $scope.addExpense = function() {
@@ -70,4 +89,11 @@ app.controller('ExpenseController', ['$scope', 'ApiService', function($scope, Ap
             .filter($scope.filterExpense)
             .reduce(function(sum, e) { return sum + Number(e.amount || 0); }, 0);
     };
+
+    function localDate(value) {
+        var year = value.getFullYear();
+        var month = String(value.getMonth() + 1).padStart(2, '0');
+        var day = String(value.getDate()).padStart(2, '0');
+        return year + '-' + month + '-' + day;
+    }
 }]);

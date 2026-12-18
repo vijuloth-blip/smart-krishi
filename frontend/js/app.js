@@ -69,8 +69,20 @@ function($scope, $rootScope, $location, ApiService) {
         loadUser();
         var publicPaths = ['/login', '/register'];
         var target = next.$$route ? next.$$route.originalPath : '/login';
-        if (publicPaths.indexOf(target) === -1 && !$scope.isLoggedIn()) {
+        var loggedIn = $scope.isLoggedIn();
+        if (publicPaths.indexOf(target) === -1 && !loggedIn) {
             $location.path('/login');
+            return;
+        }
+        if (!loggedIn) return;
+
+        var isAdmin = $rootScope.currentUser && $rootScope.currentUser.role === 'ADMIN';
+        if (publicPaths.indexOf(target) !== -1) {
+            $location.path(isAdmin ? '/admin/dashboard' : '/farmer/dashboard');
+        } else if (target.indexOf('/admin/') === 0 && !isAdmin) {
+            $location.path('/farmer/dashboard');
+        } else if (target.indexOf('/farmer/') === 0 && isAdmin) {
+            $location.path('/admin/dashboard');
         }
     });
 }]);

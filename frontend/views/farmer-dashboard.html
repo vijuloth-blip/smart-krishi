@@ -70,13 +70,26 @@
     </div>
 </div>
 
+<div class="card card-modern p-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div><h6 class="fw-bold mb-0">Five-Year Farm Performance</h6><small class="text-muted">Year-wise revenue, cultivation costs, and net profit</small></div>
+        <a href="#!/farmer/reports" class="btn btn-outline-success btn-sm">Open detailed report</a>
+    </div>
+    <canvas id="yearlyPerformanceChart" height="110" aria-label="Five-year revenue and profit chart"></canvas>
+</div>
+
 <div class="card card-modern p-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <h6 class="fw-bold mb-0">Quick Crop Financial Overview</h6>
-        <div class="input-group input-group-sm search-box">
-            <span class="input-group-text"><i class="bi bi-search"></i></span>
-            <input type="text" class="form-control" ng-model="searchText" placeholder="Search crop, farm, season, status...">
-            <button class="btn btn-outline-secondary" type="button" ng-if="searchText" ng-click="searchText = ''"><i class="bi bi-x"></i></button>
+        <div class="d-flex flex-wrap gap-2">
+            <select class="form-select form-select-sm w-auto" ng-model="overviewFarm"><option value="">All Farms</option><option ng-repeat="f in farms" value="{{f.id}}">{{f.farmName}}</option></select>
+            <select class="form-select form-select-sm w-auto" ng-model="overviewSeason"><option value="">All Seasons</option><option>Kharif</option><option>Rabi</option><option>Zaid</option></select>
+            <select class="form-select form-select-sm w-auto" ng-model="overviewYear"><option value="">All Years</option><option ng-repeat="y in overviewYears" value="{{y}}">{{y}}</option></select>
+            <div class="input-group input-group-sm search-box">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control" ng-model="searchText" placeholder="Search crop, farm, status...">
+                <button class="btn btn-outline-secondary" type="button" ng-if="searchText || overviewFarm || overviewSeason || overviewYear" ng-click="clearOverviewFilters()"><i class="bi bi-x"></i></button>
+            </div>
         </div>
     </div>
     <div class="table-responsive">
