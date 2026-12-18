@@ -10,7 +10,7 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmailIgnoreCase(String email);
     Optional<User> findByPhone(String phone);
-    Optional<User> findFirstByPhoneEnding(String digits);
+    Optional<User> findFirstByPhoneEndsWith(String digits);
     Optional<User> findByEmployeeIdIgnoreCase(String employeeId);
     boolean existsByEmailIgnoreCase(String email);
     boolean existsByPhone(String phone);

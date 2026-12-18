@@ -207,7 +207,7 @@ public class OtpLoginService {
         }
         String phone = normalizePhone(loginId);
         User user = users.findByPhone(phone).orElse(null);
-        if (user == null) user = users.findFirstByPhoneEnding(phone.substring(Math.max(0, phone.length() - 10))).orElse(null);
+        if (user == null) user = users.findFirstByPhoneEndsWith(phone.substring(Math.max(0, phone.length() - 10))).orElse(null);
         return user;
     }
 
