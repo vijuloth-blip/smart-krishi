@@ -38,7 +38,7 @@ function($scope, ApiService, $timeout, $location) {
             return {
                 crop: row.commodity,
                 icon: $scope.cropEmoji(row.commodity),
-                note: '₹' + (row.modal_price || '—') + ' / qtl · ' + (row.market || row.district || row.state)
+                note: '₹' + (row.modal_price || '—') + ' / qtl · ₹' + (row.modal_price_per_kg || '—') + ' / kg · ' + (row.market || row.district || row.state)
             };
         });
     });

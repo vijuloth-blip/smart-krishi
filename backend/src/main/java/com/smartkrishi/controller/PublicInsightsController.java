@@ -6,10 +6,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,6 +40,9 @@ public class PublicInsightsController {
         result.put("source", "AGMARKNET / Open Government Data India");
         result.put("sourceUrl", "https://data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi");
         result.put("records", List.of());
+        result.put("priceUnit", "INR/quintal");
+        result.put("dataFrequency", "Daily");
+        result.put("retrievedAt", OffsetDateTime.now(ZoneId.of("Asia/Kolkata")).toString());
         result.put("configured", !dataGovApiKey.isBlank());
         result.put("available", false);
         if (dataGovApiKey.isBlank()) {
@@ -47,7 +54,8 @@ public class PublicInsightsController {
             UriComponentsBuilder uri = UriComponentsBuilder.fromHttpUrl(MARKET_RESOURCE)
                     .queryParam("api-key", dataGovApiKey)
                     .queryParam("format", "json")
-                    .queryParam("limit", 100);
+                    .queryParam("limit", 100)
+                    .queryParam("sort[arrival_date]", "desc");
             addFilter(uri, "state", state);
             addFilter(uri, "district", district);
             addFilter(uri, "commodity", commodity);
@@ -58,17 +66,86 @@ public class PublicInsightsController {
                 return result;
             }
             Object rawRecords = payload.get("records");
-            List<Map<String, Object>> records = rawRecords instanceof List<?> ? (List<Map<String, Object>>) rawRecords : List.of();
+            List<Map<String, Object>> records = new ArrayList<>();
+            if (rawRecords instanceof List<?> rawList) {
+                for (Object raw : rawList) {
+                    if (raw instanceof Map<?, ?> row) records.add(normalizeMarketRecord(row));
+                }
+            }
+            records.removeIf(row -> row.get("min_price") == null && row.get("modal_price") == null && row.get("max_price") == null);
             result.put("records", records);
+            result.put("total", payload.getOrDefault("total", records.size()));
             result.put("count", records.size());
             result.put("available", !records.isEmpty());
+            if (records.isEmpty() && (payload.containsKey("message") || "error".equalsIgnoreCase(String.valueOf(payload.get("status"))))) {
+                result.put("message", "AGMARKNET did not return price rows. Confirm that the dataset API is enabled and the key has access.");
+                result.put("apiAccessEnabled", false);
+                return result;
+            }
+            result.put("apiAccessEnabled", true);
             result.put("message", records.isEmpty()
                     ? "No market rows were returned for these filters. Check the spelling or try a wider location."
-                    : "Daily mandi observations from the official dataset. Rates are not streaming prices.");
+                    : "Latest available daily mandi observations. Prices update as markets report; this is not a live streaming quote.");
+            return result;
+        } catch (RestClientResponseException exception) {
+            int status = exception.getStatusCode().value();
+            result.put("apiAccessEnabled", false);
+            result.put("message", status == 404
+                    ? "The AGMARKNET data API is not enabled for this dataset yet. Request access on data.gov.in, then add the API key to Render."
+                    : status == 401 || status == 403
+                    ? "The data.gov.in API key is invalid or does not have access to this dataset."
+                    : status == 429
+                    ? "The government data service is temporarily rate limited. Try again shortly."
+                    : "The government market-price service is temporarily unavailable. Try again later.");
             return result;
         } catch (Exception exception) {
+            result.put("apiAccessEnabled", false);
             result.put("message", "The official market feed could not be reached. Try again later or open the AGMARKNET source.");
             return result;
+        }
+    }
+
+    private Map<String, Object> normalizeMarketRecord(Map<?, ?> raw) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        raw.forEach((key, value) -> row.put(String.valueOf(key), value));
+        putCanonical(row, "state", raw, "state", "statename");
+        putCanonical(row, "district", raw, "district", "districtname");
+        putCanonical(row, "market", raw, "market", "marketname");
+        putCanonical(row, "commodity", raw, "commodity", "commodityname");
+        putCanonical(row, "variety", raw, "variety", "varietyname");
+        putCanonical(row, "arrival_date", raw, "arrivaldate", "date");
+        putCanonical(row, "min_price", raw, "minprice", "minimumprice", "minpricersquintal", "minimumpriceinrsperquintal");
+        putCanonical(row, "modal_price", raw, "modalprice", "modelprice", "modalpricersquintal", "modalpriceinrsperquintal");
+        putCanonical(row, "max_price", raw, "maxprice", "maximumprice", "maxpricersquintal", "maximumpriceinrsperquintal");
+        row.put("price_unit", "INR/quintal");
+        row.put("min_price_per_kg", perKilogram(row.get("min_price")));
+        row.put("modal_price_per_kg", perKilogram(row.get("modal_price")));
+        row.put("max_price_per_kg", perKilogram(row.get("max_price")));
+        return row;
+    }
+
+    private void putCanonical(Map<String, Object> target, String field, Map<?, ?> raw, String... aliases) {
+        Object value = null;
+        for (Map.Entry<?, ?> entry : raw.entrySet()) {
+            String key = String.valueOf(entry.getKey()).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+            for (String alias : aliases) {
+                if (key.equals(alias)) {
+                    value = entry.getValue();
+                    break;
+                }
+            }
+            if (value != null) break;
+        }
+        target.put(field, value);
+    }
+
+    private BigDecimal perKilogram(Object pricePerQuintal) {
+        if (pricePerQuintal == null || String.valueOf(pricePerQuintal).isBlank()) return null;
+        try {
+            return new BigDecimal(String.valueOf(pricePerQuintal).replace(",", "").trim())
+                    .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        } catch (NumberFormatException ignored) {
+            return null;
         }
     }
 
