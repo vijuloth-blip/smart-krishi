@@ -20,10 +20,10 @@ Responsive farmer mobile web app and desktop FPO portal based on the Smart Krish
 - Frontend: from `frontend/`, run `npm install` then `npm start`; open `http://localhost:4200`.
 - Configure database credentials through environment variables or local Spring settings. Never commit passwords or database URLs containing passwords.
 
-## Create the first administrator
+## Administrator access
 
-Set `SMARTKRISHI_ADMIN_EMAIL` and `SMARTKRISHI_ADMIN_PASSWORD` in the backend environment before startup. Use a unique password of at least 12 characters. Optional `SMARTKRISHI_ADMIN_NAME` and `SMARTKRISHI_ADMIN_PHONE` set the display name and phone. Startup creates an admin only when that email is unused and stores a BCrypt hash. It will not promote a farmer account. Remove the bootstrap variables after the account is created.
+Set `SMARTKRISHI_ADMIN_EMAIL` and `SMARTKRISHI_ADMIN_PASSWORD` in the backend environment before startup. Use a unique password of at least 12 characters. Optional `SMARTKRISHI_ADMIN_NAME` and `SMARTKRISHI_ADMIN_PHONE` set the display name and phone. Startup creates an administrator when the email is unused, or resets the password for an existing administrator with that email. It will not promote a farmer account. While both bootstrap variables are set, startup removes past successful admin sign-in activity records; failed attempts are not recorded. Remove the bootstrap variables after confirming the administrator can sign in.
 
 ## Provider connections
 
-The screens require official provider configuration before they can show live information. AGMARKNET / e-NAM rates and forecast, local weather and pest alerts, government scheme updates, SMS/OTP, multilingual content, receipt storage, and offline edit synchronization are not connected in this repository. The interface labels unavailable feeds and does not display sample figures as live data.
+Public Market Trends and Next-Season Crop Guide pages are available without sign-in. Private farmer records and the admin dashboard remain protected. To request daily market observations from the Government of India dataset, configure `DATA_GOV_IN_API_KEY` in the backend/Render service after the dataset API is enabled for your account. Historical price trends, local weather and pest alerts, government scheme updates, SMS/OTP, multilingual content, receipt storage, and offline edit synchronization still need their providers configured. The interface labels unavailable feeds and does not present sample figures as live data.

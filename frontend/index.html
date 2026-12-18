@@ -13,7 +13,7 @@
 <div class="app-frame" ng-class="{'is-auth': !isLoggedIn()}">
     <aside class="desktop-sidebar" ng-if="isLoggedIn()">
         <a class="brand-lockup" href="#!/{{currentUser.role === 'ADMIN' ? 'admin/dashboard' : 'farmer/dashboard'}}">
-            <span class="brand-mark"><i class="bi bi-flower1"></i></span>
+            <span class="brand-mark"><img src="assets/smart-krishi-mark.png" alt=""></span>
             <span><strong>SMART KRISHI</strong><small>Farmer Expense & Crop Management</small></span>
         </a>
         <div class="sidebar-section-label">FARM</div>
@@ -45,7 +45,7 @@
 
     <main class="main-column" ng-class="{'auth-main': !isLoggedIn()}">
         <header class="mobile-topbar" ng-if="isLoggedIn()">
-            <a class="mobile-brand" href="#!/farmer/dashboard"><i class="bi bi-flower1"></i> SMART KRISHI</a>
+            <a class="mobile-brand" href="#!/farmer/dashboard"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</a>
             <a class="mobile-profile-button" href="#!/farmer/profile" ng-if="currentUser.role === 'FARMER'" aria-label="Profile"><i class="bi bi-person-circle"></i></a>
             <button class="mobile-profile-button" ng-if="currentUser.role === 'ADMIN'" ng-click="logout()" aria-label="Log out"><i class="bi bi-box-arrow-right"></i></button>
         </header>

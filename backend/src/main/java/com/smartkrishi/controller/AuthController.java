@@ -66,6 +66,11 @@ public class AuthController {
     public Map<String, Object> login(@RequestBody Map<String, String> req) {
         String email = req.getOrDefault("email", "").trim().toLowerCase();
         String password = req.getOrDefault("password", "");
+        String expectedRole = req.getOrDefault("expectedRole", "").trim().toUpperCase();
+
+        if (!expectedRole.isEmpty() && !expectedRole.equals("ADMIN") && !expectedRole.equals("FARMER")) {
+            throw new IllegalArgumentException("Choose either Admin or Raitha sign-in.");
+        }
 
         User user = userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password."));
@@ -78,6 +83,11 @@ public class AuthController {
         }
         if (!passwordEncoder.matches(password, user.getPasswordHash())) {
             throw new IllegalArgumentException("Invalid email or password.");
+        }
+        if (!expectedRole.isEmpty() && !expectedRole.equalsIgnoreCase(user.getRole())) {
+            throw new IllegalArgumentException(expectedRole.equals("ADMIN")
+                    ? "This account is not an administrator. Choose Raitha sign-in."
+                    : "This account is not a farmer account. Choose Admin sign-in.");
         }
 
         String token = authTokenService.createToken(user);

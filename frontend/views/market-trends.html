@@ -1,38 +1,40 @@
-<section class="page-intro">
-    <div class="eyebrow">MARKET INSIGHTS</div>
-    <h1 class="page-title">Market Trends</h1>
-    <p>Nearby mandi prices and crop demand to help with planning your next season.</p>
-</section>
+<section class="public-insight-page">
+    <nav class="public-insight-nav">
+        <a href="#!/login"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</a>
+        <a class="btn btn-outline-success btn-sm" href="#!/login">Sign in</a>
+    </nav>
+    <header class="public-insight-intro">
+        <div class="eyebrow">INDIA MANDI PRICES</div>
+        <h1 class="page-title">Market Trends</h1>
+        <p>Search daily mandi price observations by state, district, or commodity.</p>
+    </header>
 
-<section class="market-filter-panel mb-4">
-    <label class="form-label">Market location</label>
-    <input class="form-control" ng-model="marketLocation" placeholder="Enter district or mandi">
-    <label class="form-label mt-3">Crop</label>
-    <select class="form-select" ng-model="marketCrop"><option value="">All crops</option><option ng-repeat="crop in marketCrops" value="{{crop.name}}">{{crop.name}}</option></select>
-</section>
+    <section class="dashboard-panel mb-4">
+        <div class="public-filter-grid">
+            <label>State<select class="form-select" ng-model="marketState" ng-options="state for state in states"><option value="">All India</option></select></label>
+            <label>District<input class="form-control" ng-model="marketDistrict" placeholder="Any district"></label>
+            <label>Commodity<input class="form-control" ng-model="marketCrop" placeholder="e.g. Onion, Maize"></label>
+            <button class="btn btn-sk align-self-end" ng-click="loadPrices()" ng-disabled="loadingMarket">{{loadingMarket ? 'Loading…' : 'Find prices'}}</button>
+        </div>
+    </section>
 
-<section class="market-status-banner mb-4">
-    <span class="status-symbol"><i class="bi bi-cloud-slash"></i></span>
-    <div><strong>Live mandi prices are not connected</strong><p class="mb-0">Connect an official AGMARKNET or e-NAM data feed to show nearby prices and 30-day trends. This page will not display estimated rates as live market data.</p></div>
-</section>
+    <section class="market-status-banner mb-4" ng-class="{'market-ready': marketData.available}">
+        <span class="status-symbol"><i class="bi" ng-class="marketData.available ? 'bi-check-circle' : 'bi-info-circle'"></i></span>
+        <div><strong>{{marketData.available ? 'Daily government market data' : 'Official feed status'}}</strong><p class="mb-1">{{marketData.message}}</p><a href="https://data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi" target="_blank" rel="noopener">Open AGMARKNET dataset at data.gov.in <i class="bi bi-box-arrow-up-right"></i></a></div>
+    </section>
 
-<section class="row g-3 mb-4">
-    <div class="col-xl-8"><article class="dashboard-panel h-100">
-        <div class="panel-heading"><div><h2>APMC Mandi Rates</h2><p>Latest available rate by crop and market</p></div><span class="unavailable-pill">Feed not configured</span></div>
-        <div class="market-empty"><i class="bi bi-shop-window"></i><strong>No verified market rates available</strong><span>Once a market data source is connected, local prices and historical trends will appear here.</span></div>
-    </article></div>
-    <div class="col-xl-4"><article class="dashboard-panel h-100">
-        <div class="panel-heading"><div><h2>What to Grow Next</h2><p>Profit and demand forecast</p></div></div>
-        <div class="market-empty forecast-empty"><i class="bi bi-graph-up-arrow"></i><strong>Forecast waiting for market data</strong><span>Crop recommendations need regional prices and production costs.</span></div>
-    </article></div>
-</section>
+    <section class="dashboard-panel mb-4">
+        <div class="panel-heading"><div><h2>APMC Mandi Rates</h2><p>Wholesale minimum, maximum, and modal price per quintal</p></div><span class="unavailable-pill" ng-if="!marketData.available">No verified rows</span><span class="status-pill" ng-if="marketData.available">{{marketData.count}} observations</span></div>
+        <div class="table-responsive" ng-if="marketData.records.length">
+            <table class="table align-middle"><thead><tr><th>Date</th><th>Commodity</th><th>Market</th><th>District</th><th>Min ₹/qtl</th><th>Modal ₹/qtl</th><th>Max ₹/qtl</th></tr></thead>
+                <tbody><tr ng-repeat="row in marketData.records | filter:marketCrop | limitTo:100"><td>{{row.arrival_date || '—'}}</td><td>{{row.commodity}}<small class="d-block text-muted">{{row.variety || ''}}</small></td><td>{{row.market}}</td><td>{{row.district}}, {{row.state}}</td><td>₹{{row.min_price || '—'}}</td><td class="fw-semibold">₹{{row.modal_price || '—'}}</td><td>₹{{row.max_price || '—'}}</td></tr></tbody>
+            </table>
+        </div>
+        <div class="market-empty" ng-if="!marketData.records.length"><i class="bi bi-shop-window"></i><strong>Prices will appear here when the official feed is enabled</strong><span>This page does not invent mandi rates. The public data.gov.in catalogue currently lists the dataset; access depends on its API availability and key.</span></div>
+    </section>
 
-<section class="dashboard-panel mb-4">
-    <div class="panel-heading"><div><h2>Crop Categories in the Blueprint</h2><p>Compare the market potential of multiple crop types once data is connected.</p></div></div>
-    <div class="crop-category-grid"><article class="crop-category-tile" ng-repeat="category in marketCategories"><i class="bi bi-seedling"></i><strong>{{category}}</strong></article></div>
-</section>
-
-<section class="dashboard-panel">
-    <div class="panel-heading"><div><h2>Crop Demand Watchlist</h2><p>Example crop catalog; prices and demand forecasts will appear after feed connection.</p></div></div>
-    <div class="market-watchlist"><article class="watchlist-crop" ng-repeat="crop in marketCrops | filter:marketCrop"><span class="watchlist-leaf"><i class="bi bi-flower1"></i></span><div><strong>{{crop.name}}</strong><small>{{crop.category}}</small></div><span class="status-pill ms-auto">{{crop.tag}}</span></article></div>
+    <section class="public-next-step">
+        <div><strong>Planning your next sowing season?</strong><p>Use the seasonal crop guide with state and soil filters.</p></div>
+        <a href="#!/planner" class="btn btn-sk">Open crop guide</a>
+    </section>
 </section>

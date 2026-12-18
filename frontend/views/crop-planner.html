@@ -1,0 +1,35 @@
+<section class="public-insight-page">
+    <nav class="public-insight-nav">
+        <a href="#!/login"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</a>
+        <a class="btn btn-outline-success btn-sm" href="#!/login">Sign in</a>
+    </nav>
+    <header class="public-insight-intro">
+        <div class="eyebrow">INDIAN SEASONAL CROP GUIDE</div>
+        <h1 class="page-title">Plan the Next Season</h1>
+        <p>Compare general crop options for the coming Indian sowing season by state and soil type.</p>
+    </header>
+
+    <section class="dashboard-panel mb-4">
+        <div class="public-filter-grid planner-filter-grid">
+            <label>State<select class="form-select" ng-model="marketState" ng-options="state for state in states"><option value="">Choose state</option></select></label>
+            <label>Soil type<select class="form-select" ng-model="soilType"><option value="">Any / not sure</option><option>Black soil</option><option>Red soil</option><option>Sandy soil</option><option>Alluvial soil</option><option>Clay soil</option><option>Loamy soil</option></select></label>
+            <button class="btn btn-sk align-self-end" ng-click="loadCropGuide()" ng-disabled="loadingGuide">{{loadingGuide ? 'Updating…' : 'Show crop options'}}</button>
+        </div>
+    </section>
+
+    <section class="season-guide-banner mb-4">
+        <span><i class="bi bi-calendar3"></i></span>
+        <div><small>UPCOMING SOWING WINDOW</small><h2>{{cropGuide.season || 'Seasonal crop options'}}</h2><p>State: {{cropGuide.state || 'Choose a state'}} · Soil: {{cropGuide.soil || 'Any soil'}}</p></div>
+    </section>
+
+    <section class="crop-idea-grid" ng-if="cropGuide.ideas.length">
+        <article class="crop-idea-card" ng-repeat="idea in cropGuide.ideas">
+            <span class="crop-idea-icon"><i class="bi bi-flower2"></i></span>
+            <div><div class="eyebrow">CROP OPTION</div><h3>{{idea.crop}}</h3><p class="crop-soil-fit"><i class="bi bi-geo"></i> Soil fit: {{idea.soilFit}}</p><p>{{idea.note}}</p></div>
+        </article>
+    </section>
+
+    <section class="advisory-note mt-4"><i class="bi bi-info-circle"></i><div><strong>Use district advice before buying seed</strong><p>{{cropGuide.basis}} Rainfall, irrigation, variety duration, and local sowing dates change by district. Confirm with your Krishi Vigyan Kendra (KVK) or the IMD agromet advisory before investing.</p><a href="https://mausam.imd.gov.in/responsive/agromet_adv_ser_state_current.php" target="_blank" rel="noopener">View India Meteorological Department agromet advisories <i class="bi bi-box-arrow-up-right"></i></a></div></section>
+
+    <section class="public-next-step mt-4"><div><strong>Need verified mandi prices too?</strong><p>Search official daily market observations by state and crop.</p></div><a href="#!/market" class="btn btn-sk">View market prices</a></section>
+</section>

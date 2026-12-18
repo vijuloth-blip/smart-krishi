@@ -1,11 +1,17 @@
 <div class="auth-wrapper">
     <div class="card auth-card">
         <div class="auth-header text-center">
-            <i class="bi bi-flower1 fs-1 text-warning"></i>
+            <img class="auth-logo" src="assets/smart-krishi-mark.png" alt="Smart Krishi farmer and field emblem">
             <h3 class="fw-bold mb-1">SMART KRISHI</h3>
             <p class="mb-0 small opacity-75">Farmer Expense & Crop Management System</p>
         </div>
         <div class="card-body p-4">
+            <div class="auth-role-switch" role="group" aria-label="Choose sign-in type">
+                <button type="button" ng-class="{'active': loginForm.expectedRole === 'FARMER'}" ng-click="selectLoginRole('FARMER')">Raitha / Farmer</button>
+                <button type="button" ng-class="{'active': loginForm.expectedRole === 'ADMIN'}" ng-click="selectLoginRole('ADMIN')">Admin</button>
+            </div>
+            <p class="auth-mode-hint" ng-if="loginForm.expectedRole === 'ADMIN'">Administrator access · use the email configured in Render</p>
+            <p class="auth-mode-hint" ng-if="loginForm.expectedRole === 'FARMER'">Farmer sign-in for crop and farm records</p>
             <div class="alert alert-danger py-2 small" ng-if="error">{{error}}</div>
             <form ng-submit="login()">
                 <div class="mb-3">
@@ -17,11 +23,16 @@
                     <input type="password" class="form-control" ng-model="loginForm.password" required placeholder="Enter password">
                 </div>
                 <button type="submit" class="btn btn-sk w-100 py-2 fw-semibold" ng-disabled="loading">
-                    {{loading ? 'Signing in...' : 'Sign In'}}
+                    {{loading ? 'Signing in...' : (loginForm.expectedRole === 'ADMIN' ? 'Admin Sign In' : 'Raitha Sign In')}}
                 </button>
             </form>
-            <div class="text-center mt-3 small">
+            <div class="text-center mt-3 small" ng-if="loginForm.expectedRole === 'FARMER'">
                 New farmer? <a href="#!/register" class="text-success fw-semibold">Create an account</a>
+            </div>
+            <div class="public-insight-links">
+                <span>Explore before signing in</span>
+                <a href="#!/market">Mandi market prices</a>
+                <a href="#!/planner">Next-season crop guide</a>
             </div>
         </div>
     </div>

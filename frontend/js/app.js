@@ -5,7 +5,10 @@ app.constant('API_BASE', '/api');
 app.config(['$routeProvider', '$httpProvider', function($routeProvider, $httpProvider) {
     $routeProvider
         .when('/login', { templateUrl: 'views/login.html', controller: 'AuthController' })
+        .when('/admin-login', { templateUrl: 'views/login.html', controller: 'AuthController' })
         .when('/register', { templateUrl: 'views/register.html', controller: 'AuthController' })
+        .when('/market', { templateUrl: 'views/market-trends.html', controller: 'MarketController' })
+        .when('/planner', { templateUrl: 'views/crop-planner.html', controller: 'MarketController' })
         .when('/farmer/dashboard', { templateUrl: 'views/farmer-dashboard.html', controller: 'FarmerDashboardController' })
         .when('/farmer/crops', { templateUrl: 'views/crops.html', controller: 'CropController' })
         .when('/farmer/expenses', { templateUrl: 'views/expenses.html', controller: 'ExpenseController' })
@@ -69,7 +72,7 @@ function($scope, $rootScope, $location, ApiService) {
 
     $rootScope.$on('$routeChangeStart', function(event, next) {
         loadUser();
-        var publicPaths = ['/login', '/register'];
+        var publicPaths = ['/login', '/admin-login', '/register', '/market', '/planner'];
         var target = next.$$route ? next.$$route.originalPath : '/login';
         var loggedIn = $scope.isLoggedIn();
         if (publicPaths.indexOf(target) === -1 && !loggedIn) {
@@ -79,8 +82,10 @@ function($scope, $rootScope, $location, ApiService) {
         if (!loggedIn) return;
 
         var isAdmin = $rootScope.currentUser && $rootScope.currentUser.role === 'ADMIN';
-        if (publicPaths.indexOf(target) !== -1) {
+        if (target === '/login' || target === '/admin-login' || target === '/register') {
             $location.path(isAdmin ? '/admin/dashboard' : '/farmer/dashboard');
+        } else if (target === '/market' || target === '/planner') {
+            return;
         } else if (target.indexOf('/admin/') === 0 && !isAdmin) {
             $location.path('/farmer/dashboard');
         } else if (target.indexOf('/farmer/') === 0 && isAdmin) {

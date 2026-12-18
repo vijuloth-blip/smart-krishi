@@ -3,6 +3,7 @@ package com.smartkrishi.config;
 import com.smartkrishi.entity.CropMaster;
 import com.smartkrishi.entity.ExpenseCategory;
 import com.smartkrishi.entity.User;
+import com.smartkrishi.repository.ActivityLogRepository;
 import com.smartkrishi.repository.CropMasterRepository;
 import com.smartkrishi.repository.ExpenseCategoryRepository;
 import com.smartkrishi.repository.UserRepository;
@@ -18,6 +19,7 @@ public class DataSeeder implements CommandLineRunner {
     private final ExpenseCategoryRepository categoryRepository;
     private final CropMasterRepository cropMasterRepository;
     private final UserRepository userRepository;
+    private final ActivityLogRepository activityLogRepository;
     private final BCryptPasswordEncoder passwordEncoder;
     private final String adminEmail;
     private final String adminPassword;
@@ -27,6 +29,7 @@ public class DataSeeder implements CommandLineRunner {
     public DataSeeder(ExpenseCategoryRepository categoryRepository,
                       CropMasterRepository cropMasterRepository,
                       UserRepository userRepository,
+                      ActivityLogRepository activityLogRepository,
                       BCryptPasswordEncoder passwordEncoder,
                       @Value("${SMARTKRISHI_ADMIN_EMAIL:}") String adminEmail,
                       @Value("${SMARTKRISHI_ADMIN_PASSWORD:}") String adminPassword,
@@ -35,6 +38,7 @@ public class DataSeeder implements CommandLineRunner {
         this.categoryRepository = categoryRepository;
         this.cropMasterRepository = cropMasterRepository;
         this.userRepository = userRepository;
+        this.activityLogRepository = activityLogRepository;
         this.passwordEncoder = passwordEncoder;
         this.adminEmail = adminEmail;
         this.adminPassword = adminPassword;
@@ -96,11 +100,22 @@ public class DataSeeder implements CommandLineRunner {
             throw new IllegalStateException("SMARTKRISHI_ADMIN_PASSWORD must be at least 12 characters.");
         }
 
+        // Remove historical successful admin sign-in records while the explicit
+        // bootstrap credentials are supplied. Failed login attempts are never stored.
+        activityLogRepository.deleteByUserRoleIgnoreCaseAndActionTypeIgnoreCase("ADMIN", "LOGIN");
+
         User existing = userRepository.findByEmailIgnoreCase(email).orElse(null);
         if (existing != null) {
             if (!"ADMIN".equalsIgnoreCase(existing.getRole())) {
                 throw new IllegalStateException("The configured administrator email belongs to a non-admin account.");
             }
+            // The bootstrap secret is also the supported recovery path if the first
+            // administrator was created with a different password. Keep the email
+            // bound to an existing ADMIN account; never promote a farmer here.
+            existing.setPasswordHash(passwordEncoder.encode(password));
+            existing.setActive(true);
+            existing.setDeleted(false);
+            userRepository.save(existing);
             return;
         }
 

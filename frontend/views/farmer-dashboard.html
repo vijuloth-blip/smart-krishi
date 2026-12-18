@@ -47,7 +47,7 @@
                 <span class="market-crop-name"><span>{{item.icon}}</span>{{item.crop}}</span>
                 <span class="market-live-label">{{item.note}}</span>
             </div>
-            <div class="integration-note"><i class="bi bi-info-circle"></i> Connect AGMARKNET / e-NAM to display live local prices.</div>
+            <div class="integration-note" ng-if="!marketHighlights.length"><i class="bi bi-info-circle"></i> {{marketFeedMessage}} <a href="#!/market">Open public market prices</a></div>
         </div>
     </section>
 </div>
@@ -67,8 +67,9 @@
             <div class="chart-legend"><span><i class="legend-revenue"></i>Revenue (sales)</span><span><i class="legend-expense"></i>Expenses (costs)</span><span><i class="legend-profit"></i>Net profit</span></div>
         </article></div>
         <div class="col-xl-4"><article class="dashboard-panel h-100">
-            <div class="panel-heading"><div><h2>Trending High-Profit Crops</h2><p>Market forecast</p></div><a href="#!/farmer/market">Open market <i class="bi bi-arrow-up-right"></i></a></div>
-            <div class="integration-placeholder"><span class="integration-icon"><i class="bi bi-shop"></i></span><strong>Market insights are not connected</strong><p>Connect the AGMARKNET / e-NAM feed to show local mandi prices, 30-day trends, and crop forecasts.</p><a href="#!/farmer/market">Configure market view</a></div>
+            <div class="panel-heading"><div><h2>Market & Crop Planning</h2><p>Government mandi observations and seasonal advice</p></div><a href="#!/market">Open market <i class="bi bi-arrow-up-right"></i></a></div>
+            <div class="integration-placeholder" ng-if="!marketFeedAvailable"><span class="integration-icon"><i class="bi bi-shop"></i></span><strong>Daily prices are waiting for the official data feed</strong><p>{{marketFeedMessage}}</p><a href="#!/planner">View next-season crop guide</a></div>
+            <div class="integration-placeholder" ng-if="marketFeedAvailable"><span class="integration-icon"><i class="bi bi-calendar3"></i></span><strong>Check crop options for the upcoming season</strong><p>Compare state and soil based general crop guidance before sowing.</p><a href="#!/planner">Open crop guide</a></div>
         </article></div>
     </section>
 

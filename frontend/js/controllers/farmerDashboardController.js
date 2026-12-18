@@ -6,13 +6,23 @@ function($scope, ApiService, $timeout) {
     $scope.summaryChartYears = [];
     $scope.activeCrops = [];
     $scope.activeAcreage = 0;
-    $scope.marketHighlights = [
-        { crop: 'Paddy (Basmati)', icon: '🌾', note: 'Live rate unavailable' },
-        { crop: 'Cotton', icon: '☁️', note: 'Live rate unavailable' },
-        { crop: 'Maize', icon: '🌽', note: 'Live rate unavailable' },
-        { crop: 'Onion', icon: '🧅', note: 'Live rate unavailable' }
-    ];
+    $scope.marketHighlights = [];
+    $scope.marketFeedAvailable = false;
+    $scope.marketFeedMessage = 'Official daily mandi prices are not configured yet.';
     var performanceChart = null;
+
+    ApiService.get('/public/market-prices').then(function(res) {
+        var feed = res.data || {};
+        $scope.marketFeedAvailable = !!feed.available;
+        $scope.marketFeedMessage = feed.message || $scope.marketFeedMessage;
+        $scope.marketHighlights = (feed.records || []).slice(0, 4).map(function(row) {
+            return {
+                crop: row.commodity,
+                icon: $scope.cropEmoji(row.commodity),
+                note: '₹' + (row.modal_price || '—') + ' / qtl · ' + (row.market || row.district || row.state)
+            };
+        });
+    });
 
     ApiService.get('/dashboard/farmer').then(function(res) {
         $scope.data = res.data || $scope.data;

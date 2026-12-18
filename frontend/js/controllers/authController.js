@@ -1,10 +1,15 @@
 app.controller('AuthController', ['$scope', '$rootScope', '$location', 'ApiService',
 function($scope, $rootScope, $location, ApiService) {
-    $scope.loginForm = { email: '', password: '' };
+    $scope.loginForm = { email: '', password: '', expectedRole: $location.path() === '/admin-login' ? 'ADMIN' : 'FARMER' };
     $scope.regForm = { fullName: '', email: '', phone: '', password: '', village: '', district: '', state: '' };
     $scope.error = '';
     $scope.loading = false;
-$scope.login = function() {
+    $scope.selectLoginRole = function(role) {
+        $scope.loginForm.expectedRole = role;
+        $scope.error = '';
+    };
+
+    $scope.login = function() {
         $scope.error = '';
         $scope.loading = true;
         ApiService.post('/auth/login', $scope.loginForm).then(function(res) {
