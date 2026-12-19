@@ -31,7 +31,7 @@ public class AdminSecurityController {
     @GetMapping("/app-pin")
     public Map<String, Object> getAppPinSettings(@RequestHeader("X-Auth-Token") String token) {
         tokens.requireSuperAdmin(token);
-        return Map.of("pinLoginEnabled", settings.isAppPinEnabled(), "allowedPinLengths", new int[]{4, 6});
+        return Map.of("pinLoginEnabled", false);
     }
 
     @PatchMapping("/app-pin")
@@ -42,13 +42,12 @@ public class AdminSecurityController {
         if (!(rawEnabled instanceof Boolean enabled)) {
             throw new IllegalArgumentException("Choose whether app PIN sign-in is enabled or disabled.");
         }
-        settings.setAppPinEnabled(enabled);
+        boolean pinLoginEnabled = settings.setAppPinEnabled(enabled);
         activities.save(new ActivityLog(admin.getFullName(), admin.getRole(), "APP_PIN_POLICY",
-                "Turned mobile app PIN sign-in " + (enabled ? "on" : "off")));
+                "Confirmed mobile app PIN sign-in is disabled"));
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("pinLoginEnabled", enabled);
-        result.put("allowedPinLengths", new int[]{4, 6});
-        result.put("message", enabled ? "App PIN sign-in enabled." : "App PIN sign-in disabled.");
+        result.put("pinLoginEnabled", pinLoginEnabled);
+        result.put("message", "App PIN sign-in is disabled. Use email and password.");
         return result;
     }
 }

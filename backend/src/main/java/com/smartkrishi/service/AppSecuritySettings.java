@@ -17,23 +17,24 @@ public class AppSecuritySettings {
     }
 
     public boolean isAppPinEnabled() {
-        return settings.findBySettingKey(APP_PIN_KEY)
-                .map(SystemSetting::getSettingValue)
-                .map(Boolean::parseBoolean)
-                .orElse(true);
+        // Mobile PIN authentication is retired. Ignore any older persisted setting.
+        return false;
     }
 
     @Transactional
     public boolean setAppPinEnabled(boolean enabled) {
+        if (enabled) {
+            throw new IllegalArgumentException("Mobile app PIN sign-in has been removed. Use email and password.");
+        }
         SystemSetting setting = settings.findBySettingKey(APP_PIN_KEY)
-                .orElseGet(() -> new SystemSetting(APP_PIN_KEY, Boolean.toString(enabled)));
-        setting.setSettingValue(Boolean.toString(enabled));
+                .orElseGet(() -> new SystemSetting(APP_PIN_KEY, "false"));
+        setting.setSettingValue("false");
         setting.setUpdatedAt(LocalDateTime.now());
         settings.save(setting);
-        return enabled;
+        return false;
     }
 
     public Map<String, Object> publicAppSecurity() {
-        return Map.of("pinLoginEnabled", isAppPinEnabled(), "allowedPinLengths", new int[]{4, 6});
+        return Map.of("pinLoginEnabled", false);
     }
 }

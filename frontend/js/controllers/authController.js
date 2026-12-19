@@ -30,28 +30,10 @@ function($scope, $rootScope, $location, $timeout, ApiService, isNativeApp) {
         }
 
         var nextPath = res.data.user.role === 'FARMER' ? '/farmer/dashboard' : '/admin/dashboard';
-        if (res.data.user.role !== 'FARMER') {
-            $rootScope.appPinUnlocked = true;
-            $location.path(nextPath);
-            return;
+        if (res.data.user.role === 'FARMER') {
+            localStorage.setItem('sk_app_email', res.data.user.email || $scope.loginForm.identifier || $scope.regForm.email || '');
         }
-        localStorage.setItem('sk_app_email', res.data.user.email || $scope.loginForm.identifier || $scope.regForm.email || '');
-        $rootScope.appPinUnlocked = false;
-        ApiService.get('/auth/app-pin/status').then(function(status) {
-            if (!status.data.pinLoginEnabled) {
-                $rootScope.appPinUnlocked = true;
-                $location.path(nextPath);
-            } else if (!status.data.hasPin) {
-                $location.path('/app-pin-setup');
-            } else {
-                // A password sign-in is the recovery path when a farmer forgets their PIN.
-                $rootScope.appPinUnlocked = true;
-                $location.path(nextPath);
-            }
-        }, function() {
-            $rootScope.appPinUnlocked = true;
-            $location.path(nextPath);
-        });
+        $location.path(nextPath);
     }
 
     $scope.passwordLogin = function() {

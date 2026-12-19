@@ -7,7 +7,6 @@ app.constant('SMART_KRISHI_NATIVE_APP', SMART_KRISHI_NATIVE_APP);
 app.config(['$routeProvider', '$httpProvider', 'SMART_KRISHI_NATIVE_APP', function($routeProvider, $httpProvider, isNativeApp) {
     $routeProvider
         .when('/app-entry', { templateUrl: 'views/app-entry.html', controller: 'AppEntryController' })
-        .when('/app-pin-setup', { templateUrl: 'views/app-pin-setup.html', controller: 'AppPinSetupController' })
         .when('/login', { templateUrl: 'views/login.html', controller: 'AuthController' })
         .when('/admin/login', { templateUrl: 'views/login.html', controller: 'AuthController' })
         .when('/register', { templateUrl: 'views/register.html', controller: 'AuthController' })
@@ -25,7 +24,7 @@ app.config(['$routeProvider', '$httpProvider', 'SMART_KRISHI_NATIVE_APP', functi
         .when('/admin/advisories', { templateUrl: 'views/admin-advisories.html', controller: 'AdminController' })
         .when('/admin/reports', { templateUrl: 'views/admin-reports.html', controller: 'AdminController' })
         .when('/admin/roles', { templateUrl: 'views/admin-roles.html', controller: 'AdminController' })
-        .when('/admin/security', { templateUrl: 'views/admin-security.html', controller: 'AdminSecurityController' })
+        .when('/admin/security', { templateUrl: 'views/admin-security.html' })
         .when('/farmer/schemes', { templateUrl: 'views/farmer-schemes.html', controller: 'FarmerDashboardController' })
         .when('/farmer/requests', { templateUrl: 'views/farmer-requests.html', controller: 'FarmerDashboardController' })
         .otherwise({ redirectTo: isNativeApp ? '/app-entry' : '/login' });
@@ -57,7 +56,6 @@ app.controller('MainController', ['$scope', '$rootScope', '$location', 'ApiServi
 function($scope, $rootScope, $location, ApiService, isNativeApp) {
     var profilePhotoToken = null;
     $scope.isNativeApp = isNativeApp;
-    $rootScope.appPinUnlocked = !isNativeApp;
 
     function loadUser() {
         var raw = localStorage.getItem('sk_user') || sessionStorage.getItem('sk_user');
@@ -87,31 +85,6 @@ function($scope, $rootScope, $location, ApiService, isNativeApp) {
     loadUser();
     loadProfilePhoto();
 
-    var appBackgroundTimer = null;
-    function handleAppVisibilityChange() {
-        if (!isNativeApp) return;
-        if (document.hidden) {
-            if ($rootScope.currentUser && $rootScope.currentUser.role === 'FARMER') {
-                appBackgroundTimer = window.setTimeout(function() {
-                    if (!document.hidden) return;
-                    $scope.$applyAsync(function() {
-                        $rootScope.appPinUnlocked = false;
-                        $scope.closeMobileMore();
-                        $location.path('/app-entry');
-                    });
-                }, 30000);
-            }
-        } else if (appBackgroundTimer) {
-            window.clearTimeout(appBackgroundTimer);
-            appBackgroundTimer = null;
-        }
-    }
-    if (isNativeApp) document.addEventListener('visibilitychange', handleAppVisibilityChange);
-    $scope.$on('$destroy', function() {
-        if (appBackgroundTimer) window.clearTimeout(appBackgroundTimer);
-        if (isNativeApp) document.removeEventListener('visibilitychange', handleAppVisibilityChange);
-    });
-
     var farmerMobileMenu = [
         { path: '/farmer/dashboard', label: 'Home', icon: 'bi-house-door' },
         { path: '/farmer/crops', label: 'Crops', icon: 'bi-flower2' },
@@ -136,11 +109,20 @@ function($scope, $rootScope, $location, ApiService, isNativeApp) {
         var user = $rootScope.currentUser;
         var items = !user ? [] : (user.role === 'FARMER' ? farmerMobileMenu : adminMobileMenu);
         items = items.filter(function(item) { return !item.superAdmin || user.role === 'ADMIN'; });
-        var primaryCount = user && user.role === 'FARMER' ? Math.min(3, items.length) : Math.min(4, items.length);
+        if (isNativeApp && user && user.role === 'FARMER') {
+            $scope.mobileProfileItem = farmerMobileMenu[farmerMobileMenu.length - 1];
+            items = items.filter(function(item) { return item.path !== $scope.mobileProfileItem.path; });
+        } else {
+            $scope.mobileProfileItem = null;
+        }
+        var primaryCount = user && user.role === 'FARMER'
+            ? Math.min(isNativeApp ? 4 : 3, items.length)
+            : Math.min(4, items.length);
         $scope.mobilePrimaryNav = items.slice(0, primaryCount);
         $scope.mobileMoreNav = items.slice(primaryCount);
         $scope.mobileNavColumns = $scope.mobilePrimaryNav.length
-            + (($scope.mobileMoreNav.length || (user && user.role === 'FARMER')) ? 1 : 0);
+            + (isNativeApp && user && user.role === 'FARMER' ? 1
+                : ($scope.mobileMoreNav.length || (user && user.role === 'FARMER') ? 1 : 0));
     }
     buildMobileMenu();
 
@@ -151,8 +133,7 @@ function($scope, $rootScope, $location, ApiService, isNativeApp) {
     $scope.closeMobileMore = function() { $scope.mobileMoreOpen = false; };
 
     $scope.isLoggedIn = function() {
-        return !!(localStorage.getItem('sk_token') || sessionStorage.getItem('sk_token')) && !!$rootScope.currentUser
-            && (!isNativeApp || !!$rootScope.appPinUnlocked);
+        return !!(localStorage.getItem('sk_token') || sessionStorage.getItem('sk_token')) && !!$rootScope.currentUser;
     };
 
     $scope.isActive = function(path) {
@@ -199,7 +180,6 @@ function($scope, $rootScope, $location, ApiService, isNativeApp) {
             localStorage.removeItem('sk_token');
             localStorage.removeItem('sk_user');
             $rootScope.currentUser = null;
-            $rootScope.appPinUnlocked = !isNativeApp;
             $rootScope.profilePhotoData = '';
             profilePhotoToken = null;
             sessionStorage.removeItem('sk_token');
@@ -222,10 +202,6 @@ function($scope, $rootScope, $location, ApiService, isNativeApp) {
         }
         if (isNativeApp) {
             if (target === '/app-entry' || target === '/register' || target === '/admin/login') return;
-            if (target === '/app-pin-setup') {
-                if (!currentToken() || !$rootScope.currentUser) $location.path('/app-entry');
-                return;
-            }
             if (!loggedIn) {
                 $location.path('/app-entry');
                 return;
@@ -239,9 +215,8 @@ function($scope, $rootScope, $location, ApiService, isNativeApp) {
 
         var role = $rootScope.currentUser && $rootScope.currentUser.role;
         var isAdmin = role && role !== 'FARMER';
-        if (target === '/login' || target === '/admin/login' || target === '/register' || target === '/app-entry' || target === '/app-pin-setup') {
+        if (target === '/login' || target === '/admin/login' || target === '/register' || target === '/app-entry') {
             if (target === '/app-entry' && isNativeApp && !loggedIn) return;
-            if (target === '/app-pin-setup' && isNativeApp) return;
             $location.path(isAdmin ? '/admin/dashboard' : '/farmer/dashboard');
         } else if (target.indexOf('/admin/') === 0 && !isAdmin) {
             $location.path('/farmer/dashboard');

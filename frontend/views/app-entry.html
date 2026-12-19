@@ -3,30 +3,18 @@
         <a class="app-entry-brand" href="#!/app-entry"><img src="assets/smart-krishi-mark.png" alt=""><span>SMART KRISHI</span></a>
         <span class="auth-kicker">FARMER APP</span>
         <h1>Welcome back</h1>
-        <p class="auth-lead">Open your farm workspace with your app PIN or email and password.</p>
+        <p class="auth-lead">Sign in securely with the email address and password for your farmer account.</p>
         <div class="alert alert-danger py-2 small" ng-if="error" role="alert">{{error}}</div>
 
-        <form ng-if="!showPasswordLogin && pinLoginEnabled" ng-submit="pinLogin()">
-            <label class="form-label" for="appPinEmail">Email address</label>
-            <input id="appPinEmail" class="form-control form-control-lg" type="email" ng-model="email" autocomplete="username" required>
-            <label class="form-label mt-3" for="appPin">4-digit or 6-digit app PIN</label>
-            <input id="appPin" class="form-control form-control-lg pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" ng-model="pin" autocomplete="one-time-code" required>
-            <button class="btn btn-sk btn-lg w-100 mt-4" ng-disabled="loading">{{loading ? 'Opening…' : 'Open farmer app'}}</button>
-        </form>
-
-        <form ng-if="showPasswordLogin || !pinLoginEnabled" ng-submit="passwordLogin()">
+        <form ng-submit="passwordLogin()">
             <label class="form-label" for="appEmail">Email address</label>
             <input id="appEmail" class="form-control form-control-lg" type="email" ng-model="email" autocomplete="username" required>
             <label class="form-label mt-3" for="appPassword">Password</label>
             <input id="appPassword" class="form-control form-control-lg" type="password" ng-model="password" autocomplete="current-password" required>
-            <button class="btn btn-sk btn-lg w-100 mt-4" ng-disabled="loading">{{loading ? 'Signing in…' : 'Sign in with password'}}</button>
+            <button class="btn btn-sk btn-lg w-100 mt-4" ng-disabled="loading">{{loading ? 'Signing in…' : 'Sign in'}}</button>
         </form>
 
-        <button class="app-entry-secondary" type="button" ng-if="pinLoginEnabled" ng-click="togglePasswordLogin()">
-            {{showPasswordLogin ? 'Use app PIN instead' : 'Forgot PIN? Sign in with password'}}
-        </button>
         <a class="app-entry-register" href="#!/register">New farmer? Create an account</a>
         <a class="app-entry-admin" href="#!/admin/login">Administrator or employee sign in</a>
-        <p class="app-pin-note" ng-if="pinLoginEnabled">Your PIN is stored securely as a one-way hash and is never saved on this phone.</p>
     </section>
 </main>

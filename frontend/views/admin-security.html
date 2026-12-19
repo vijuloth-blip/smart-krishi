@@ -1,9 +1,6 @@
-<section class="page-intro"><span class="eyebrow">ADMINISTRATION</span><h1 class="page-title">Security settings</h1><p>Control whether farmer accounts can open the Android app with a 4-digit or 6-digit PIN.</p></section>
+<section class="page-intro"><span class="eyebrow">ADMINISTRATION</span><h1 class="page-title">Security</h1><p>Sign-in methods for the mobile app.</p></section>
 <section class="card-modern security-setting-card">
     <div class="security-setting-icon"><i class="bi bi-shield-lock"></i></div>
-    <div class="security-setting-copy"><h2>Farmer app PIN sign-in</h2><p>When enabled, farmers can set an app PIN after email and password sign-in and use it for future app opens. Email and password remain available for recovery. This setting affects the Android app only.</p></div>
-    <label class="security-switch"><input type="checkbox" ng-model="security.pinLoginEnabled" ng-disabled="loading || saving"><span></span><strong>{{security.pinLoginEnabled ? 'Enabled' : 'Disabled'}}</strong></label>
-    <div class="w-100" ng-if="error"><div class="alert alert-danger py-2 mb-0">{{error}}</div></div>
-    <div class="w-100" ng-if="success"><div class="alert alert-success py-2 mb-0">{{success}}</div></div>
-    <div class="security-setting-actions"><button class="btn btn-sk" ng-click="save()" ng-disabled="loading || saving">{{saving ? 'Saving…' : 'Save security setting'}}</button><span class="text-muted small" ng-if="loading">Loading settings…</span></div>
+    <div class="security-setting-copy"><h2>Email and password sign-in</h2><p>Mobile app PIN sign-in has been removed. Farmers and staff sign in with their account email and password. Browser portal sign-in remains unchanged.</p></div>
+    <span class="security-status-badge"><i class="bi bi-check-circle-fill"></i> PIN sign-in off</span>
 </section>
