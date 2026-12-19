@@ -3,7 +3,10 @@ function($scope, $rootScope, $location, ApiService) {
     $scope.email = localStorage.getItem('sk_app_email') || (($rootScope.currentUser && $rootScope.currentUser.email) || '');
     $scope.pin = '';
     $scope.password = '';
-    $scope.showPasswordLogin = !$scope.email;
+    var hasCachedSession = !!(localStorage.getItem('sk_token') || sessionStorage.getItem('sk_token'))
+        && !!$rootScope.currentUser;
+    // Prefer password sign-in unless an existing authenticated session confirms that this farmer has a PIN.
+    $scope.showPasswordLogin = !$scope.email || !hasCachedSession;
     $scope.pinLoginEnabled = true;
     $scope.loading = false;
     $scope.error = '';
@@ -37,6 +40,7 @@ function($scope, $rootScope, $location, ApiService) {
             sessionStorage.removeItem('sk_token');
             sessionStorage.removeItem('sk_user');
             $rootScope.currentUser = null;
+            $scope.showPasswordLogin = true;
         });
     }
 
