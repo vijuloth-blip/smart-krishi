@@ -468,3 +468,12 @@ body { background: var(--brand-paper); color: var(--brand-ink); }
     .security-setting-actions { grid-column: 1 / -1; flex-wrap: wrap; }
     .security-setting-actions .btn { width: 100%; }
 }
+
+.quick-farm-panel { margin: 0 0 14px; padding: 13px; border: 1px solid #dce9dc; border-radius: 11px; background: #f7faf6; }
+.quick-farm-panel h6 { color: #244d32; }
+.crop-farm-field .input-group .form-select { min-width: 0; }
+@media (max-width: 420px) {
+    .crop-farm-field .input-group { flex-wrap: wrap; }
+    .crop-farm-field .input-group .form-select { flex: 1 1 100%; border-radius: 7px !important; }
+    .crop-farm-field .input-group .btn { flex: 1 1 100%; margin-top: 6px; border-radius: 7px !important; }
+}

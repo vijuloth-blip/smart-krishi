@@ -1,4 +1,4 @@
-app.controller('CropController', ['$scope', 'ApiService', function($scope, ApiService) {
+app.controller('CropController', ['$scope', '$rootScope', 'ApiService', function($scope, $rootScope, ApiService) {
     $scope.crops = [];
     $scope.farms = [];
     $scope.catalog = [];
@@ -12,6 +12,10 @@ app.controller('CropController', ['$scope', 'ApiService', function($scope, ApiSe
     $scope.seasonFilter = '';
     $scope.yearFilter = '';
     $scope.years = [];
+    $scope.showQuickFarm = false;
+    $scope.quickFarmSaving = false;
+    $scope.quickFarmError = '';
+    $scope.quickFarm = {};
 
     function toIsoDate(val) {
         if (!val) return null;
@@ -34,6 +38,14 @@ app.controller('CropController', ['$scope', 'ApiService', function($scope, ApiSe
         return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
     }
 
+    function loadFarms(selectFarmId) {
+        return ApiService.get('/farms').then(function(res) {
+            $scope.farms = res.data || [];
+            if (selectFarmId) $scope.form.farmId = selectFarmId;
+            return $scope.farms;
+        });
+    }
+
     function loadAll() {
         ApiService.get('/crops').then(function(res) {
             $scope.crops = res.data;
@@ -42,10 +54,63 @@ app.controller('CropController', ['$scope', 'ApiService', function($scope, ApiSe
                 .filter(function(year) { if (!year || seen[year]) return false; seen[year] = true; return true; })
                 .sort().reverse();
         });
-        ApiService.get('/farms').then(function(res) { $scope.farms = res.data; });
+        loadFarms();
         ApiService.get('/crops/catalog').then(function(res) { $scope.catalog = res.data; });
     }
     loadAll();
+
+    function resetQuickFarm() {
+        var user = $rootScope.currentUser || {};
+        $scope.quickFarm = {
+            farmName: '',
+            location: user.village || '',
+            district: user.district || '',
+            state: user.state || '',
+            totalAreaAcres: null,
+            soilType: 'Black Soil',
+            irrigationType: 'Borewell'
+        };
+    }
+    resetQuickFarm();
+
+    $scope.toggleQuickFarm = function() {
+        $scope.quickFarmError = '';
+        $scope.showQuickFarm = !$scope.showQuickFarm;
+        if ($scope.showQuickFarm) resetQuickFarm();
+    };
+
+    $scope.saveQuickFarm = function() {
+        $scope.quickFarmError = '';
+        var farm = $scope.quickFarm || {};
+        var area = Number(farm.totalAreaAcres);
+        if (!String(farm.farmName || '').trim() || !String(farm.location || '').trim() || !Number.isFinite(area) || area <= 0) {
+            $scope.quickFarmError = 'Enter the farm name, village or location, and a valid area greater than zero.';
+            return;
+        }
+        if ($scope.quickFarmSaving) return;
+
+        $scope.quickFarmSaving = true;
+        ApiService.post('/farms', {
+            farmName: String(farm.farmName).trim(),
+            location: String(farm.location).trim(),
+            district: String(farm.district || '').trim(),
+            state: String(farm.state || '').trim(),
+            totalAreaAcres: area,
+            soilType: farm.soilType || 'Black Soil',
+            irrigationType: farm.irrigationType || 'Borewell'
+        }).then(function(res) {
+            var createdFarmId = res.data && res.data.id;
+            return loadFarms(createdFarmId).then(function() {
+                $scope.showQuickFarm = false;
+                $scope.quickFarmError = '';
+                resetQuickFarm();
+            });
+        }).catch(function(err) {
+            $scope.quickFarmError = (err.data && err.data.error) || 'Could not save the farm. Please try again.';
+        }).finally(function() {
+            $scope.quickFarmSaving = false;
+        });
+    };
 
     $scope.filterCrop = function(c) {
         if ($scope.statusFilter && c.status !== $scope.statusFilter) return false;
@@ -69,6 +134,10 @@ app.controller('CropController', ['$scope', 'ApiService', function($scope, ApiSe
     $scope.saveCrop = function() {
         $scope.message = '';
         $scope.error = '';
+        if (!$scope.form.farmId) {
+            $scope.error = 'Select a farm or add one before saving this crop.';
+            return;
+        }
 
         var payload = {
             farmId: $scope.form.farmId,
