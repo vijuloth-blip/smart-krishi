@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.util.*;
+import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -104,6 +105,7 @@ public class AdminController {
     public List<FarmerRequest> getFarmerRequests(@RequestHeader("X-Auth-Token") String token){User staff=authTokenService.requireAdmin(token);return farmerRequestRepository.findAllByOrderByCreatedAtDesc().stream().filter(r->inScope(staff,r.getFarmer())).toList();}
 
     @PatchMapping("/requests/{id}")
+    @Transactional
     public FarmerRequest reviewFarmerRequest(@RequestHeader("X-Auth-Token") String token,@PathVariable Long id,@RequestBody Map<String,String> body){
         User staff=authTokenService.requireAdmin(token);FarmerRequest r=farmerRequestRepository.findById(id).orElseThrow(()->new IllegalArgumentException("Farmer request not found."));requireInScope(staff,r.getFarmer());
         String status=String.valueOf(body.getOrDefault("status","")).toUpperCase(Locale.ROOT);
@@ -253,6 +255,7 @@ public class AdminController {
         }
 
         User saved = userRepository.save(farmer);
+        if (passwordUpdated) authTokenService.invalidateUserTokens(saved.getId());
         activityLogRepository.save(new ActivityLog(admin.getFullName(), "ADMIN", "EDIT_FARMER",
                 "Updated farmer details for " + saved.getFullName() + " (" + saved.getEmail() + ")"
                         + (passwordUpdated ? " including password reset" : "")));

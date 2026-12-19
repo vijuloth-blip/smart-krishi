@@ -65,6 +65,7 @@ app.controller('SaleController', ['$scope', 'ApiService', function($scope, ApiSe
         $scope.message = '';
         $scope.error = '';
         var payload = {
+            id: $scope.form.id,
             cropRecordId: $scope.form.cropRecordId,
             saleDate: toIsoDate($scope.form.saleDate),
             quantity: $scope.form.quantity,
@@ -75,14 +76,25 @@ app.controller('SaleController', ['$scope', 'ApiService', function($scope, ApiSe
             paymentStatus: $scope.form.paymentStatus || 'PENDING',
             notes: $scope.form.notes || ''
         };
-        ApiService.post('/sales', payload).then(function() {
-            $scope.message = 'Crop sale income recorded!';
+        var saving = payload.id ? ApiService.put('/sales/' + payload.id, payload) : ApiService.post('/sales', payload);
+        saving.then(function() {
+            $scope.message = payload.id ? 'Sale record updated.' : 'Crop sale income recorded!';
             $scope.form = { unit: 'Quintal', paymentStatus: 'PENDING', saleDate: new Date() };
             loadSales();
         }, function(err) {
             $scope.error = (err.data && err.data.error) ? err.data.error : 'Failed to record sale.';
         });
     };
+
+    $scope.editSale = function(sale) {
+        $scope.form = { id: sale.id, cropRecordId: sale.cropRecord.id,
+            saleDate: new Date(String(sale.saleDate).slice(0, 10) + 'T00:00:00'), quantity: Number(sale.quantity),
+            unit: sale.unit, pricePerUnit: Number(sale.pricePerUnit), buyerOrMandi: sale.buyerOrMandi || '',
+            qualityGrade: sale.qualityGrade || '', paymentStatus: sale.paymentStatus || 'PENDING', notes: sale.notes || '' };
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    $scope.cancelEdit = function() { $scope.form = { unit: 'Quintal', paymentStatus: 'PENDING', saleDate: new Date() }; };
 
     $scope.deleteSale = function(id) {
         if (confirm('Delete this sale record?')) {

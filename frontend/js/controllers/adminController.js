@@ -1,6 +1,6 @@
 app.controller('AdminController', ['$scope', '$location', '$window', 'ApiService', function($scope, $location, $window, ApiService) {
     $scope.stats = {}; $scope.farmers = []; $scope.activities = []; $scope.staff = [];
-    $scope.records = []; $scope.requests = []; $scope.advisories = []; $scope.error = ''; $scope.message = '';
+    $scope.records = []; $scope.requests = []; $scope.futurePlans = []; $scope.advisories = []; $scope.error = ''; $scope.message = '';
     $scope.farmerFilter = { search: '', status: 'ACTIVE', kycStatus: '', state: '', district: '' }; $scope.requestFilter = {};
     $scope.recordTab = 'crops'; $scope.advisoryForm = { category:'', language:'English' };
     function fail(err) { $scope.error = err && err.data && err.data.error ? err.data.error : 'Could not load this section. Please try again.'; }
@@ -19,6 +19,8 @@ app.controller('AdminController', ['$scope', '$location', '$window', 'ApiService
     $scope.restoreFarmer=function(f){ApiService.patch('/admin/farmers/'+f.id+'/restore').then(function(){done('Farmer account restored.');refreshFarmers();},fail);};
     $scope.reviewRequest=function(r){ApiService.patch('/admin/requests/'+r.id,{status:r.nextStatus||'IN_PROGRESS',response:r.nextResponse||''}).then(function(){done('Request review saved.');loadRequests();},fail);};
     function loadRequests(){ApiService.get('/admin/requests').then(function(res){$scope.requests=res.data||[];},fail);}
+    function loadFuturePlans(){ApiService.get('/admin/future-plans').then(function(res){$scope.futurePlans=res.data||[];},fail);}
+    $scope.reviewStorageRequest=function(request){ApiService.patch('/admin/future-plans/storage-requests/'+request.id,{status:request.nextStatus||'IN_REVIEW',response:request.nextResponse||''}).then(function(){done('Cold-storage request review saved.');loadFuturePlans();},fail);};
     function loadAdvisories(){ApiService.get('/admin/advisories').then(function(res){$scope.advisories=res.data||[];},fail);}
     $scope.createAdvisory=function(){var payload=angular.copy($scope.advisoryForm);if(payload.expiresAt instanceof Date)payload.expiresAt=payload.expiresAt.toISOString().slice(0,19);ApiService.post('/admin/advisories',payload).then(function(){$scope.advisoryForm={category:'',language:'English'};done('Advisory published.');loadAdvisories();},fail);};
     $scope.toggleAdvisory=function(a){ApiService.patch('/admin/advisories/'+a.id+'/toggle').then(function(){done('Advisory status updated.');loadAdvisories();},fail);};
@@ -38,7 +40,7 @@ app.controller('AdminController', ['$scope', '$location', '$window', 'ApiService
     var path=$location.path();
     if(['/admin/dashboard','/admin/reports'].indexOf(path)!==-1){ApiService.get('/admin/dashboard').then(function(res){$scope.stats=res.data||{};},fail);}
     if(path==='/admin/farmers')refreshFarmers();
-    if(path==='/admin/records'){ApiService.get('/admin/records').then(function(res){$scope.records=res.data||[];},fail);loadRequests();}
+    if(path==='/admin/records'){ApiService.get('/admin/records').then(function(res){$scope.records=res.data||[];},fail);loadRequests();loadFuturePlans();}
     if(path==='/admin/advisories')loadAdvisories();
     if(path==='/admin/markets'){$scope.loadAdminMarket();loadMandiPrices();}
     if(path==='/admin/roles'){loadStaff();ApiService.get('/admin/activities').then(function(res){$scope.activities=res.data||[];},fail);}

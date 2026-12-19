@@ -3,10 +3,11 @@
     <div class="module-tabs"><a href="#!/farmer/expenses"><i class="bi bi-receipt me-1"></i>Expenses</a><a class="active" href="#!/farmer/sales"><i class="bi bi-cash-coin me-1"></i>Harvest & Revenue</a></div>
 </div>
 <div class="alert alert-success py-2 small" ng-if="message">{{message}}</div>
+<div class="alert alert-danger py-2 small" ng-if="error">{{error}}</div>
 <div class="row g-4">
     <div class="col-md-4">
         <div class="card card-modern p-3">
-            <h6 class="fw-bold mb-3">Record Crop Sale</h6>
+            <h6 class="fw-bold mb-3">{{form.id ? 'Edit Crop Sale' : 'Record Crop Sale'}}</h6>
             <form ng-submit="addSale()">
                 <div class="mb-2">
                     <label class="form-label small">Crop *</label>
@@ -31,7 +32,7 @@
                     <div class="col-6"><label class="form-label small">Grade / Quality</label><input class="form-control form-control-sm" ng-model="form.qualityGrade" placeholder="e.g., FAQ / Grade A"></div>
                     <div class="col-6"><label class="form-label small">Payment Status</label><select class="form-select form-select-sm" ng-model="form.paymentStatus"><option value="PENDING">Pending</option><option value="PARTIAL">Partial</option><option value="INSURANCE_CLAIM">Insurance claim</option><option value="SETTLED">Fully settled</option></select></div>
                 </div>
-                <button class="btn btn-sk btn-sm w-100">Record Sale</button>
+                <button class="btn btn-sk btn-sm w-100">{{form.id ? 'Save changes' : 'Record Sale'}}</button><button type="button" class="btn btn-link btn-sm w-100" ng-if="form.id" ng-click="cancelEdit()">Cancel edit</button>
             </form>
         </div>
     </div>
@@ -64,7 +65,7 @@
                             <td class="fw-bold text-success">₹ {{s.totalAmount | number:2}}</td>
                             <td>{{s.buyerOrMandi}}</td>
                             <td><select class="form-select form-select-sm" ng-model="s.paymentStatus" ng-change="updatePaymentStatus(s)" aria-label="Sale payment status"><option value="PENDING">Pending</option><option value="PARTIAL">Partial</option><option value="INSURANCE_CLAIM">Insurance claim</option><option value="SETTLED">Fully settled</option></select></td>
-                            <td><button class="btn btn-outline-danger btn-sm py-0" ng-click="deleteSale(s.id)"><i class="bi bi-trash"></i></button></td>
+                            <td class="text-nowrap"><button class="btn btn-outline-primary btn-sm py-0 me-1" ng-click="editSale(s)" aria-label="Edit sale"><i class="bi bi-pencil"></i></button><button class="btn btn-outline-danger btn-sm py-0" ng-click="deleteSale(s.id)" aria-label="Delete sale"><i class="bi bi-trash"></i></button></td>
                         </tr>
                         <tr ng-if="(sales | filter:filterSale).length === 0">
                             <td colspan="8" class="text-center text-muted py-3">No matching sales found.</td>

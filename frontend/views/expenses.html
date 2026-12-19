@@ -3,10 +3,11 @@
     <div class="module-tabs"><a class="active" href="#!/farmer/expenses"><i class="bi bi-receipt me-1"></i>Expenses</a><a href="#!/farmer/sales"><i class="bi bi-cash-coin me-1"></i>Harvest & Revenue</a></div>
 </div>
 <div class="alert alert-success py-2 small" ng-if="message">{{message}}</div>
+<div class="alert alert-danger py-2 small" ng-if="error">{{error}}</div>
 <div class="row g-4">
     <div class="col-md-4">
         <div class="card card-modern p-3">
-            <h6 class="fw-bold mb-3">Record New Expense</h6>
+            <h6 class="fw-bold mb-3">{{form.id ? 'Edit Expense' : 'Record New Expense'}}</h6>
             <form ng-submit="addExpense()">
                 <div class="mb-2">
                     <label class="form-label small">Crop *</label>
@@ -29,7 +30,7 @@
                     <label class="form-label small">Payment Mode</label>
                     <select class="form-select form-select-sm" ng-model="form.paymentMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Credit</option></select>
                 </div>
-                <button class="btn btn-sk btn-sm w-100">Add Expense</button>
+                <button class="btn btn-sk btn-sm w-100">{{form.id ? 'Save changes' : 'Add Expense'}}</button><button type="button" class="btn btn-link btn-sm w-100" ng-if="form.id" ng-click="cancelEdit()">Cancel edit</button>
             </form>
         </div>
     </div>
@@ -58,7 +59,7 @@
             <div class="table-responsive">
                 <table class="table table-hover align-middle small">
                     <thead class="table-success">
-                        <tr><th>Date</th><th>Crop</th><th>Category</th><th>Description</th><th>Mode</th><th>Amount</th><th></th></tr>
+                        <tr><th>Date</th><th>Crop</th><th>Category</th><th>Description</th><th>Mode</th><th>Amount</th><th>Actions</th></tr>
                     </thead>
                     <tbody>
                         <tr ng-repeat="e in expenses | filter:filterExpense">
@@ -68,7 +69,7 @@
                             <td>{{e.title}}</td>
                             <td>{{e.paymentMode}}</td>
                             <td class="fw-bold text-danger">₹ {{e.amount | number:2}}</td>
-                            <td><button class="btn btn-outline-danger btn-sm py-0" ng-click="deleteExpense(e.id)"><i class="bi bi-trash"></i></button></td>
+                            <td class="text-nowrap"><button class="btn btn-outline-primary btn-sm py-0 me-1" ng-click="editExpense(e)" aria-label="Edit expense"><i class="bi bi-pencil"></i></button><button class="btn btn-outline-danger btn-sm py-0" ng-click="deleteExpense(e.id)" aria-label="Delete expense"><i class="bi bi-trash"></i></button></td>
                         </tr>
                         <tr ng-if="(expenses | filter:filterExpense).length === 0">
                             <td colspan="7" class="text-center text-muted py-3">No matching expenses found.</td>

@@ -2,6 +2,7 @@ package com.smartkrishi.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -30,6 +31,9 @@ public class User {
     @Column(unique = true, length = 40)
     private String employeeId;
 
+    @Column(name = "farmer_id", unique = true, length = 60)
+    private String farmerId;
+
     @Column(nullable = false, length = 24, columnDefinition = "varchar(24) default 'PENDING'")
     private String kycStatus = "PENDING";
 
@@ -37,10 +41,19 @@ public class User {
     private String village;
 
     @Column(length = 100)
+    private String taluk;
+
+    @Column(length = 100)
     private String district;
 
     @Column(length = 100)
     private String state;
+
+    @Column(name = "preferred_language", nullable = false, length = 24, columnDefinition = "varchar(24) default 'English'")
+    private String preferredLanguage = "English";
+
+    @Column(name = "total_acreage", precision = 12, scale = 2)
+    private BigDecimal totalAcreage;
 
     @JsonIgnore
     @Column(name = "profile_photo_data", columnDefinition = "TEXT")
@@ -77,14 +90,22 @@ public class User {
     public void setRole(String role) { this.role = role; }
     public String getEmployeeId() { return employeeId; }
     public void setEmployeeId(String employeeId) { this.employeeId = employeeId; }
+    public String getFarmerId() { return farmerId; }
+    public void setFarmerId(String farmerId) { this.farmerId = farmerId; }
     public String getKycStatus() { return kycStatus == null ? "PENDING" : kycStatus; }
     public void setKycStatus(String kycStatus) { this.kycStatus = kycStatus; }
     public String getVillage() { return village; }
     public void setVillage(String village) { this.village = village; }
+    public String getTaluk() { return taluk; }
+    public void setTaluk(String taluk) { this.taluk = taluk; }
     public String getDistrict() { return district; }
     public void setDistrict(String district) { this.district = district; }
     public String getState() { return state; }
     public void setState(String state) { this.state = state; }
+    public String getPreferredLanguage() { return preferredLanguage == null ? "English" : preferredLanguage; }
+    public void setPreferredLanguage(String preferredLanguage) { this.preferredLanguage = preferredLanguage; }
+    public BigDecimal getTotalAcreage() { return totalAcreage; }
+    public void setTotalAcreage(BigDecimal totalAcreage) { this.totalAcreage = totalAcreage; }
     @JsonIgnore
     public String getProfilePhotoData() { return profilePhotoData; }
     public void setProfilePhotoData(String profilePhotoData) { this.profilePhotoData = profilePhotoData; }

@@ -1,5 +1,5 @@
-app.controller('FarmerDashboardController', ['$scope', 'ApiService', '$timeout', '$location',
-function($scope, ApiService, $timeout, $location) {
+app.controller('FarmerDashboardController', ['$scope', '$rootScope', 'ApiService', '$timeout', '$location', 'PageTranslationService', 'INDIAN_LANGUAGES',
+function($scope, $rootScope, ApiService, $timeout, $location, pageTranslation, languages) {
     $scope.data = { cropProfitability: [], yearlyPerformance: [] };
     $scope.summary = { totalIncome: 0, totalExpenses: 0, netProfit: 0, netMargin: 0 };
     $scope.summaryYearsCount = '3';
@@ -7,6 +7,30 @@ function($scope, ApiService, $timeout, $location) {
     $scope.activeCrops = [];
     $scope.activeAcreage = 0;
     var performanceChart = null;
+    var financialChartLabels = ['Revenue (₹)', 'Expenses (₹)', 'Net Profit (₹)'];
+
+    function setChartLanguage(language) {
+        var selected = typeof language === 'string' ? languages.find(function(item) { return item.name === language; }) : language;
+        var code = selected ? selected.code : 'en';
+        if (code === 'en') {
+            financialChartLabels = ['Revenue (₹)', 'Expenses (₹)', 'Net Profit (₹)'];
+            if (performanceChart) {
+                performanceChart.data.datasets.forEach(function(dataset, index) { dataset.label = financialChartLabels[index]; });
+                performanceChart.update();
+            }
+            return;
+        }
+        pageTranslation.translate(code, ['Revenue (₹)', 'Expenses (₹)', 'Net Profit (₹)']).then(function(response) {
+            financialChartLabels = response.data.translations || financialChartLabels;
+            if (performanceChart) {
+                performanceChart.data.datasets.forEach(function(dataset, index) { dataset.label = financialChartLabels[index] || dataset.label; });
+                performanceChart.update();
+            }
+        }).catch(angular.noop);
+    }
+    var stopChartLanguage = $rootScope.$on('sk-language-changed', function(event, language) { setChartLanguage(language); });
+    $scope.$on('$destroy', stopChartLanguage);
+    setChartLanguage(localStorage.getItem('sk_language') || ($rootScope.currentUser && $rootScope.currentUser.preferredLanguage) || 'English');
 
     $scope.requestForm = { requestType: 'PRESENT', priority: 'NORMAL' };
     $scope.farmerRequests = [];
@@ -86,9 +110,9 @@ function($scope, ApiService, $timeout, $location) {
             data: {
                 labels: $scope.summaryChartYears.map(function(y) { return y.year; }),
                 datasets: [
-                    { label: 'Revenue (₹)', data: $scope.summaryChartYears.map(function(y) { return y.totalIncome; }), backgroundColor: '#2c9b50', borderRadius: 5 },
-                    { label: 'Expenses (₹)', data: $scope.summaryChartYears.map(function(y) { return y.totalExpenses; }), backgroundColor: '#f3bd48', borderRadius: 5 },
-                    { label: 'Net Profit (₹)', data: $scope.summaryChartYears.map(function(y) { return y.netProfit; }), type: 'line', borderColor: '#3977ba', backgroundColor: '#3977ba', tension: 0.25 }
+                    { label: financialChartLabels[0], data: $scope.summaryChartYears.map(function(y) { return y.totalIncome; }), backgroundColor: '#2c9b50', borderRadius: 5 },
+                    { label: financialChartLabels[1], data: $scope.summaryChartYears.map(function(y) { return y.totalExpenses; }), backgroundColor: '#f3bd48', borderRadius: 5 },
+                    { label: financialChartLabels[2], data: $scope.summaryChartYears.map(function(y) { return y.netProfit; }), type: 'line', borderColor: '#3977ba', backgroundColor: '#3977ba', tension: 0.25 }
                 ]
             },
             options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#edf1eb' } }, x: { grid: { display: false } } } }

@@ -1,7 +1,9 @@
-<main class="app-entry-page">
+<main class="app-entry-page" data-translate-dynamic>
     <section class="app-entry-card">
         <a class="app-entry-brand" href="#!/app-entry"><img src="assets/smart-krishi-mark.png" alt=""><span>SMART KRISHI</span></a>
         <span class="auth-kicker">FARMER APP</span>
+        <label class="language-select app-entry-language"><span>Language</span><select ng-model="language" ng-options="language.name as language.label for language in languageOptions" ng-change="setLanguage()" aria-label="Choose language"></select></label>
+        <small class="translation-status" ng-if="languageStatus" role="status">{{languageStatus}}</small>
         <h1>Welcome back</h1>
         <p class="auth-lead">Sign in securely with the email address and password for your farmer account.</p>
         <div class="alert alert-danger py-2 small" ng-if="error" role="alert">{{error}}</div>

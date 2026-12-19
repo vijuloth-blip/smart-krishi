@@ -1,4 +1,4 @@
-<main class="auth-portal" ng-class="portal === 'ADMIN' ? 'staff-portal' : 'farmer-portal'">
+<main class="auth-portal" data-translate-dynamic ng-class="portal === 'ADMIN' ? 'staff-portal' : 'farmer-portal'">
     <section class="auth-story" ng-class="portal === 'ADMIN' ? 'admin-auth-story' : 'farmer-auth-story'">
         <a class="auth-brand" href="#!/login"><img src="assets/smart-krishi-mark.png" alt=""><span>SMART KRISHI</span></a>
         <div class="auth-story-copy" ng-if="portal === 'FARMER'"><span class="auth-kicker">FARMER SERVICES</span><h1>Know your farm.<br>Grow with confidence.</h1><p>Keep crop records, track expenses, review verified mandi prices and receive local farming updates.</p></div>
@@ -12,7 +12,8 @@
                 <button class="link-action" type="button" ng-click="copySmartKrishiLink()" aria-label="Copy Smart Krishi link" title="Copy app link"><i class="bi bi-link-45deg"></i></button>
             </nav>
             <p class="copy-feedback" ng-if="copyMessage" role="status">{{copyMessage}}</p>
-            <div class="auth-panel-top"><span class="auth-kicker">{{portal === 'ADMIN' ? 'STAFF ACCESS' : 'WELCOME BACK'}}</span><label class="language-select">Language <select ng-model="language"><option value="English">English</option><option value="Hindi">हिन्दी</option><option value="Kannada">ಕನ್ನಡ</option></select></label></div>
+            <div class="auth-panel-top"><span class="auth-kicker">{{portal === 'ADMIN' ? 'STAFF ACCESS' : 'WELCOME BACK'}}</span><label class="language-select"><span>Language</span><select ng-model="language" ng-options="language.name as language.label for language in languageOptions" ng-change="setLanguage()" aria-label="Choose language"></select></label></div>
+            <small class="translation-status" ng-if="languageStatus" role="status">{{languageStatus}}</small>
             <h2>{{t(portal === 'ADMIN' ? 'adminTitle' : 'farmerTitle')}}</h2>
             <p class="auth-lead">Sign in with your email address and password.</p>
             <div class="auth-role-switch"><a href="#!/login" ng-class="{active: portal === 'FARMER'}">Farmer</a><a href="#!/admin/login" ng-class="{active: portal === 'ADMIN'}">Admin / Employee</a></div>

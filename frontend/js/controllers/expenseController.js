@@ -61,6 +61,7 @@ app.controller('ExpenseController', ['$scope', 'ApiService', function($scope, Ap
         $scope.message = '';
         $scope.error = '';
         var payload = {
+            id: $scope.form.id,
             cropRecordId: $scope.form.cropRecordId,
             categoryId: $scope.form.categoryId,
             title: $scope.form.title,
@@ -69,14 +70,24 @@ app.controller('ExpenseController', ['$scope', 'ApiService', function($scope, Ap
             paymentMode: $scope.form.paymentMode || 'Cash',
             notes: $scope.form.notes || ''
         };
-        ApiService.post('/expenses', payload).then(function() {
-            $scope.message = 'Expense recorded successfully!';
+        var saving = payload.id ? ApiService.put('/expenses/' + payload.id, payload) : ApiService.post('/expenses', payload);
+        saving.then(function() {
+            $scope.message = payload.id ? 'Expense updated successfully.' : 'Expense recorded successfully!';
             $scope.form = { paymentMode: 'Cash', expenseDate: new Date() };
             loadData();
         }, function(err) {
             $scope.error = (err.data && err.data.error) ? err.data.error : 'Failed to save expense.';
         });
     };
+
+    $scope.editExpense = function(expense) {
+        $scope.form = { id: expense.id, cropRecordId: expense.cropRecord.id, categoryId: expense.category.id,
+            title: expense.title, amount: Number(expense.amount), expenseDate: new Date(String(expense.expenseDate).slice(0, 10) + 'T00:00:00'),
+            paymentMode: expense.paymentMode || 'Cash', notes: expense.notes || '' };
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    $scope.cancelEdit = function() { $scope.form = { paymentMode: 'Cash', expenseDate: new Date() }; };
 
     $scope.deleteExpense = function(id) {
         if (confirm('Delete this expense entry?')) {

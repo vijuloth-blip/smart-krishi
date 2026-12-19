@@ -62,7 +62,8 @@ public class PasswordLoginService {
 
         failures.remove(key);
         activities.save(new ActivityLog(user.getFullName(), user.getRole(), "LOGIN", user.getFullName() + " signed in with email and password"));
-        return Map.of("token", tokens.createToken(user), "user", user, "message", "Sign-in successful");
+        boolean rememberDevice = Boolean.parseBoolean(req.getOrDefault("rememberDevice", "false"));
+        return Map.of("token", tokens.createToken(user, rememberDevice), "user", user, "message", "Sign-in successful");
     }
 
     private static String clean(String value) { return value == null ? "" : value.trim(); }

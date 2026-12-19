@@ -10,31 +10,34 @@
     <link href="css/style.css" rel="stylesheet">
 </head>
 <body ng-controller="MainController">
-<div class="app-frame" ng-class="{'is-auth': !isLoggedIn(), 'is-native-app': isNativeApp}" ng-click="closeMobileMore()">
+<div class="app-frame" smart-translate-page ng-class="{'is-auth': !isLoggedIn(), 'is-native-app': isNativeApp}" ng-click="closeMobileMore()">
     <aside class="desktop-sidebar" ng-if="isLoggedIn()">
         <a class="brand-lockup" href="#!/{{currentUser.role === 'FARMER' ? 'farmer/dashboard' : 'admin/dashboard'}}">
             <span class="brand-mark"><img src="assets/smart-krishi-mark.png" alt=""></span>
             <span><strong>SMART KRISHI</strong><small>Farmer Expense & Crop Management</small></span>
         </a>
         <div class="sidebar-section-label" ng-if="currentUser.role === 'FARMER'">FARMER PORTAL</div>
-        <nav class="sidebar-nav" ng-if="currentUser.role === 'FARMER'">
-            <a href="#!/farmer/dashboard" ng-class="{active: isActive('/farmer/dashboard')}"><i class="bi bi-house-door"></i>Dashboard (Home)</a>
-            <a href="#!/farmer/crops" ng-class="{active: isActive('/farmer/crops') || isActive('/farmer/profile')}"><i class="bi bi-journal-richtext"></i>My Crops & Plots</a>
-            <a href="#!/farmer/expenses" ng-class="{active: isFinanceActive() && !isActive('/farmer/reports')}"><i class="bi bi-cash-coin"></i>Expense & Revenue Ledger</a>
-            <a href="#!/farmer/reports" ng-class="{active: isActive('/farmer/reports')}"><i class="bi bi-bar-chart-line"></i>Past Records & Reports</a>
-            <a href="#!/farmer/schemes" ng-class="{active: isActive('/farmer/schemes')}"><i class="bi bi-bell"></i>Schemes & Alerts</a>
-            <a href="#!/farmer/profile" ng-class="{active: isActive('/farmer/profile')}"><i class="bi bi-person-gear"></i>Profile & Support</a>
+        <nav class="sidebar-nav" data-translate-dynamic ng-if="currentUser.role === 'FARMER'">
+            <a href="#!/farmer/dashboard" ng-class="{active: isActive('/farmer/dashboard')}"><i class="bi bi-house-door"></i>{{translateUi('Dashboard (Home)')}}</a>
+            <a href="#!/farmer/crops" ng-class="{active: isActive('/farmer/crops') || isActive('/farmer/profile')}"><i class="bi bi-journal-richtext"></i>{{translateUi('My Crops & Plots')}}</a>
+            <a href="#!/farmer/expenses" ng-class="{active: isFinanceActive() && !isActive('/farmer/reports')}"><i class="bi bi-cash-coin"></i>{{translateUi('Expense & Revenue Ledger')}}</a>
+            <a href="#!/farmer/market" ng-class="{active: isActive('/farmer/market')}"><i class="bi bi-shop"></i>{{translateUi('Market & Mandi Trends')}}</a>
+            <a href="#!/farmer/planner" ng-class="{active: isActive('/farmer/planner')}"><i class="bi bi-calendar2-check"></i>{{translateUi('Future Season Planner')}}</a>
+            <a href="#!/farmer/reports" ng-class="{active: isActive('/farmer/reports')}"><i class="bi bi-bar-chart-line"></i>{{translateUi('Past Records & Reports')}}</a>
+            <a href="#!/farmer/requests" ng-class="{active: isActive('/farmer/requests')}"><i class="bi bi-clipboard2-check"></i>{{translateUi('Requirements & Support')}}</a>
+            <a href="#!/farmer/schemes" ng-class="{active: isActive('/farmer/schemes')}"><i class="bi bi-bell"></i>{{translateUi('Schemes & Alerts')}}</a>
+            <a href="#!/farmer/profile" ng-class="{active: isActive('/farmer/profile')}"><i class="bi bi-person-gear"></i>{{translateUi('Profile & Support')}}</a>
         </nav>
         <div class="sidebar-section-label" ng-if="currentUser.role !== 'FARMER'">ADMIN COMMAND PORTAL</div>
-        <nav class="sidebar-nav" ng-if="currentUser.role !== 'FARMER'">
-            <a href="#!/admin/dashboard" ng-class="{active: isActive('/admin/dashboard')}"><i class="bi bi-grid-1x2"></i>Command Dashboard</a>
-            <a href="#!/admin/farmers" ng-class="{active: isActive('/admin/farmers')}"><i class="bi bi-person-vcard"></i>Farmer Directory & KYC</a>
-            <a href="#!/admin/records" ng-class="{active: isActive('/admin/records')}"><i class="bi bi-journal-check"></i>Crop & Past-Record Verification</a>
+        <nav class="sidebar-nav" data-translate-dynamic ng-if="currentUser.role !== 'FARMER'">
+            <a href="#!/admin/dashboard" ng-class="{active: isActive('/admin/dashboard')}"><i class="bi bi-grid-1x2"></i>{{translateUi('Command')}}</a>
+            <a href="#!/admin/farmers" ng-class="{active: isActive('/admin/farmers')}"><i class="bi bi-person-vcard"></i>{{translateUi('Farmer Directory & KYC')}}</a>
+            <a href="#!/admin/records" ng-class="{active: isActive('/admin/records')}"><i class="bi bi-journal-check"></i>{{translateUi('Crop & Past-Record Verification')}}</a>
             <a href="#!/admin/markets" ng-class="{active: isActive('/admin/markets')}"><i class="bi bi-shop-window"></i>Market & MSP Manager</a>
-            <a href="#!/admin/advisories" ng-class="{active: isActive('/admin/advisories')}"><i class="bi bi-megaphone"></i>Advisory & Broadcast Center</a>
-            <a href="#!/admin/reports" ng-class="{active: isActive('/admin/reports')}"><i class="bi bi-bar-chart-line"></i>Reports & Exports</a>
-            <a href="#!/admin/security" ng-if="currentUser.role === 'ADMIN'" ng-class="{active: isActive('/admin/security')}"><i class="bi bi-shield-lock"></i>Security</a>
-            <a href="#!/admin/roles" ng-if="currentUser.role === 'ADMIN'" ng-class="{active: isActive('/admin/roles')}"><i class="bi bi-shield-lock"></i>Roles & Audit Logs</a>
+            <a href="#!/admin/advisories" ng-class="{active: isActive('/admin/advisories')}"><i class="bi bi-megaphone"></i>{{translateUi('Advisory & Broadcast Center')}}</a>
+            <a href="#!/admin/reports" ng-class="{active: isActive('/admin/reports')}"><i class="bi bi-bar-chart-line"></i>{{translateUi('Reports & Exports')}}</a>
+            <a href="#!/admin/security" ng-if="currentUser.role === 'ADMIN'" ng-class="{active: isActive('/admin/security')}"><i class="bi bi-shield-lock"></i>{{translateUi('Security')}}</a>
+            <a href="#!/admin/roles" ng-if="currentUser.role === 'ADMIN'" ng-class="{active: isActive('/admin/roles')}"><i class="bi bi-shield-lock"></i>{{translateUi('Roles & Audit Logs')}}</a>
         </nav>
         <div class="sidebar-account mt-auto">
             <a href="#!/farmer/profile" class="account-card" ng-if="currentUser.role === 'FARMER'">
@@ -56,22 +59,31 @@
             <a class="mobile-brand" href="#!/{{currentUser.role === 'FARMER' ? 'farmer/dashboard' : 'admin/dashboard'}}"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</a>
             <div class="mobile-header-actions" aria-label="Account and app link actions">
                 <button class="header-link-button" type="button" ng-click="copySmartKrishiLink()" aria-label="Copy Smart Krishi link" title="Copy app link"><i class="bi bi-link-45deg"></i></button>
+                <button class="web-mobile-more-toggle" type="button" ng-click="toggleMobileMore($event)" ng-if="mobileMoreNav.length" ng-attr-aria-expanded="{{!!mobileMoreOpen}}" aria-label="Open more pages" title="More pages"><i class="bi bi-three-dots-vertical"></i></button>
                 <a class="mobile-profile-button" href="#!/farmer/profile" ng-if="currentUser.role === 'FARMER'" aria-label="Profile"><img ng-if="profilePhotoData" class="mobile-avatar-photo" ng-src="{{profilePhotoData}}" alt=""><i ng-if="!profilePhotoData" class="bi bi-person-circle"></i></a>
                 <button class="mobile-profile-button" ng-if="currentUser.role !== 'FARMER'" ng-click="logout()" aria-label="Log out"><i class="bi bi-box-arrow-right"></i></button>
+            </div>
+            <div class="web-mobile-more-menu" data-translate-dynamic ng-if="mobileMoreOpen && mobileMoreNav.length" ng-click="$event.stopPropagation()" role="menu">
+                <a ng-repeat="item in mobileMoreNav" ng-href="#!{{item.path}}" ng-click="closeMobileMore()" role="menuitem"><i class="bi" ng-class="item.icon"></i>{{translateUi(item.label)}}</a>
+                <label class="menu-language-picker"><span>{{translateUi('Choose language')}}</span><select ng-model="uiLanguage" ng-options="language.name as language.label for language in languageOptions" ng-change="setUiLanguage()" aria-label="Choose language"></select><small ng-if="languageStatus" role="status">{{languageStatus}}</small></label>
+                <button type="button" ng-click="closeMobileMore(); logout()" role="menuitem"><i class="bi bi-box-arrow-right"></i>{{translateUi('Log out')}}</button>
             </div>
         </header>
         <header class="native-app-topbar" ng-if="isLoggedIn() && isNativeApp">
             <a class="mobile-brand" href="#!/{{currentUser.role === 'FARMER' ? 'farmer/dashboard' : 'admin/dashboard'}}"><img src="assets/smart-krishi-mark.png" alt=""> SMART KRISHI</a>
             <button class="native-more-toggle" type="button" ng-click="toggleMobileMore($event)" ng-attr-aria-expanded="{{!!mobileMoreOpen}}" aria-label="Open menu" title="Menu"><i class="bi bi-three-dots-vertical"></i></button>
-            <div class="native-app-more-menu" ng-if="mobileMoreOpen" ng-click="$event.stopPropagation()" role="menu">
+            <div class="native-app-more-menu" data-translate-dynamic ng-if="mobileMoreOpen" ng-click="$event.stopPropagation()" role="menu">
                 <a ng-repeat="item in mobileMoreNav" ng-href="#!{{item.path}}" ng-click="closeMobileMore()" role="menuitem"><i class="bi" ng-class="item.icon"></i>{{item.label}}</a>
                 <button type="button" ng-click="copySmartKrishiLink(); closeMobileMore()" role="menuitem"><i class="bi bi-link-45deg"></i>Copy app link</button>
+                <label class="menu-language-picker"><span>{{translateUi('Choose language')}}</span><select ng-model="uiLanguage" ng-options="language.name as language.label for language in languageOptions" ng-change="setUiLanguage()" aria-label="Choose language"></select><small ng-if="languageStatus" role="status">{{languageStatus}}</small></label>
                 <span class="native-menu-status" ng-if="copyMessage" role="status">{{copyMessage}}</span>
                 <button type="button" ng-click="closeMobileMore(); logout()" role="menuitem"><i class="bi bi-box-arrow-right"></i>Log out</button>
             </div>
         </header>
-        <header class="portal-topbar" ng-if="isLoggedIn() && !isNativeApp" aria-label="App link action">
+        <header class="portal-topbar" data-translate-dynamic ng-if="isLoggedIn() && !isNativeApp" aria-label="App link action">
+            <label class="web-language-picker"><span>{{translateUi('Language')}}</span><select ng-model="uiLanguage" ng-options="language.name as language.label for language in languageOptions" ng-change="setUiLanguage()" aria-label="Choose language"></select></label>
             <button class="portal-action" type="button" ng-click="copySmartKrishiLink()"><i class="bi bi-link-45deg"></i><span>Copy app link</span></button>
+            <span class="portal-copy-feedback" ng-if="languageStatus" role="status">{{languageStatus}}</span>
             <span class="portal-copy-feedback" ng-if="copyMessage" role="status">{{copyMessage}}</span>
         </header>
         <section class="page-content" ng-class="{'auth-content': !isLoggedIn()}">
@@ -79,21 +91,17 @@
         </section>
     </main>
 
-    <nav class="mobile-bottom-nav" ng-if="isLoggedIn() && currentUser.role === 'FARMER' && mobilePrimaryNav.length" ng-style="{'grid-template-columns': 'repeat(' + mobileNavColumns + ', minmax(0, 1fr))'}" aria-label="Farmer app navigation">
-        <a ng-repeat="item in mobilePrimaryNav" ng-href="#!{{item.path}}" ng-class="{active: isActive(item.path) || (item.path === '/farmer/crops' && isActive('/farmer/profile'))}"><i class="bi" ng-class="item.icon"></i><span>{{item.label}}</span></a>
-        <a class="native-bottom-profile" ng-if="isNativeApp" href="#!/farmer/profile" ng-class="{active: isActive('/farmer/profile')}" aria-label="Profile"><img ng-if="profilePhotoData" class="native-bottom-avatar" ng-src="{{profilePhotoData}}" alt=""><i ng-if="!profilePhotoData" class="bi bi-person-circle"></i><span>Profile</span></a>
-        <button class="mobile-more-toggle" type="button" ng-if="!isNativeApp && (mobileMoreNav.length || currentUser.role === 'FARMER')" ng-click="toggleMobileMore($event)" ng-attr-aria-expanded="{{!!mobileMoreOpen}}" aria-label="More farmer pages"><i class="bi bi-three-dots"></i><span>More</span></button>
-        <div class="mobile-more-menu" ng-if="!isNativeApp && mobileMoreOpen" ng-click="$event.stopPropagation()">
-            <a ng-repeat="item in mobileMoreNav" ng-href="#!{{item.path}}" ng-click="closeMobileMore()"><i class="bi" ng-class="item.icon"></i>{{item.label}}</a>
-            <button type="button" ng-click="closeMobileMore(); logout()"><i class="bi bi-box-arrow-right"></i>Log out</button>
-        </div>
+    <nav class="mobile-bottom-nav" data-translate-dynamic ng-if="isLoggedIn() && currentUser.role === 'FARMER' && mobilePrimaryNav.length" ng-style="{'grid-template-columns': 'repeat(' + mobileNavColumns + ', minmax(0, 1fr))'}" aria-label="Farmer app navigation">
+            <a ng-repeat="item in mobilePrimaryNav" ng-href="#!{{item.path}}" ng-class="{active: isActive(item.path)}"><i class="bi" ng-class="item.icon"></i><span>{{translateUi(item.label)}}</span></a>
+        <a class="native-bottom-profile" ng-if="mobileProfileItem" ng-href="#!{{mobileProfileItem.path}}" ng-class="{active: isActive(mobileProfileItem.path)}" aria-label="Profile"><img ng-if="profilePhotoData" class="native-bottom-avatar" ng-src="{{profilePhotoData}}" alt=""><i ng-if="!profilePhotoData" class="bi bi-person-circle"></i><span>Profile</span></a>
     </nav>
-    <nav class="mobile-bottom-nav" ng-if="isLoggedIn() && currentUser.role !== 'FARMER' && mobilePrimaryNav.length" ng-style="{'grid-template-columns': 'repeat(' + mobileNavColumns + ', minmax(0, 1fr))'}" aria-label="Admin navigation">
-        <a ng-repeat="item in mobilePrimaryNav" ng-href="#!{{item.path}}" ng-class="{active: isActive(item.path)}"><i class="bi" ng-class="item.icon"></i><span>{{item.label}}</span></a>
+    <nav class="mobile-bottom-nav" data-translate-dynamic ng-if="isLoggedIn() && currentUser.role !== 'FARMER' && mobilePrimaryNav.length" ng-style="{'grid-template-columns': 'repeat(' + mobileNavColumns + ', minmax(0, 1fr))'}" aria-label="Admin navigation">
+        <a ng-repeat="item in mobilePrimaryNav" ng-href="#!{{item.path}}" ng-class="{active: isActive(item.path)}"><i class="bi" ng-class="item.icon"></i><span>{{translateUi(item.label)}}</span></a>
         <button class="mobile-more-toggle" type="button" ng-if="!isNativeApp && mobileMoreNav.length" ng-click="toggleMobileMore($event)" ng-attr-aria-expanded="{{!!mobileMoreOpen}}" aria-label="More admin pages"><i class="bi bi-three-dots"></i><span>More</span></button>
         <div class="mobile-more-menu" ng-if="!isNativeApp && mobileMoreOpen" ng-click="$event.stopPropagation()">
-            <a ng-repeat="item in mobileMoreNav" ng-href="#!{{item.path}}" ng-click="closeMobileMore()"><i class="bi" ng-class="item.icon"></i>{{item.label}}</a>
+            <a ng-repeat="item in mobileMoreNav" ng-href="#!{{item.path}}" ng-click="closeMobileMore()"><i class="bi" ng-class="item.icon"></i>{{translateUi(item.label)}}</a>
             <button type="button" ng-click="closeMobileMore(); logout()"><i class="bi bi-box-arrow-right"></i>Log out</button>
+            <label class="menu-language-picker"><span>{{translateUi('Choose language')}}</span><select ng-model="uiLanguage" ng-options="language.name as language.label for language in languageOptions" ng-change="setUiLanguage()" aria-label="Choose language"></select><small ng-if="languageStatus" role="status">{{languageStatus}}</small></label>
         </div>
     </nav>
 </div>
@@ -104,6 +112,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="js/app.js"></script>
 <script src="js/services/apiService.js"></script>
+<script src="js/services/pageTranslation.js"></script>
 <script src="js/controllers/authController.js"></script>
 <script src="js/controllers/appEntryController.js"></script>
 <script src="js/controllers/farmerDashboardController.js"></script>
@@ -114,5 +123,6 @@
 <script src="js/controllers/reportController.js"></script>
 <script src="js/controllers/adminController.js"></script>
 <script src="js/controllers/marketController.js"></script>
+<script src="js/controllers/futurePlannerController.js"></script>
 </body>
 </html>

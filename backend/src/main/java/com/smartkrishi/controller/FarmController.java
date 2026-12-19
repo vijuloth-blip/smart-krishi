@@ -5,8 +5,10 @@ import com.smartkrishi.entity.Farm;
 import com.smartkrishi.entity.User;
 import com.smartkrishi.repository.ActivityLogRepository;
 import com.smartkrishi.repository.FarmRepository;
+import com.smartkrishi.repository.FutureGoalRepository;
 import com.smartkrishi.service.AuthTokenService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -18,24 +20,29 @@ public class FarmController {
     private final FarmRepository farmRepository;
     private final ActivityLogRepository activityLogRepository;
     private final AuthTokenService authTokenService;
+    private final FutureGoalRepository futureGoalRepository;
 
     public FarmController(FarmRepository farmRepository,
                           ActivityLogRepository activityLogRepository,
-                          AuthTokenService authTokenService) {
+                          AuthTokenService authTokenService,
+                          FutureGoalRepository futureGoalRepository) {
         this.farmRepository = farmRepository;
         this.activityLogRepository = activityLogRepository;
         this.authTokenService = authTokenService;
+        this.futureGoalRepository = futureGoalRepository;
     }
 
     @GetMapping
     public List<Farm> getMyFarms(@RequestHeader("X-Auth-Token") String token) {
         User farmer = authTokenService.requireUser(token);
+        requireFarmer(farmer);
         return farmRepository.findByFarmerIdOrderByCreatedAtDesc(farmer.getId());
     }
 
     @PostMapping
     public Farm createFarm(@RequestHeader("X-Auth-Token") String token, @RequestBody Map<String, Object> req) {
         User farmer = authTokenService.requireUser(token);
+        requireFarmer(farmer);
         Farm farm = new Farm();
         farm.setFarmer(farmer);
         farm.setFarmName(String.valueOf(req.getOrDefault("farmName", "")).trim());
@@ -62,6 +69,7 @@ public class FarmController {
                            @PathVariable Long id,
                            @RequestBody Map<String, Object> req) {
         User farmer = authTokenService.requireUser(token);
+        requireFarmer(farmer);
         Farm farm = farmRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Farm not found."));
         if (!farm.getFarmer().getId().equals(farmer.getId())) {
@@ -87,15 +95,24 @@ public class FarmController {
     }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public Map<String, String> deleteFarm(@RequestHeader("X-Auth-Token") String token, @PathVariable Long id) {
         User farmer = authTokenService.requireUser(token);
+        requireFarmer(farmer);
         Farm farm = farmRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Farm not found."));
         if (!farm.getFarmer().getId().equals(farmer.getId())) {
             throw new SecurityException("Access denied.");
         }
+        var goalsToDetach = futureGoalRepository.findByFarmId(id);
+        goalsToDetach.forEach(goal -> goal.setFarm(null));
+        futureGoalRepository.saveAll(goalsToDetach);
         farmRepository.delete(farm);
         return Map.of("message", "Farm deleted successfully");
+    }
+
+    private void requireFarmer(User user) {
+        if (!"FARMER".equalsIgnoreCase(user.getRole())) throw new SecurityException("Farmer account required.");
     }
 
     private BigDecimal decimalOrNull(Object value) {
