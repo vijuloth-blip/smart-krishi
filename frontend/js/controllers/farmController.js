@@ -144,11 +144,9 @@ app.controller('FarmController', ['$scope', '$rootScope', 'ApiService', function
     };
 
     $scope.saveFarm = function() {
-        var req = $scope.editingId
-            ? ApiService.put('/farms/' + $scope.editingId, $scope.form)
-            : ApiService.post('/farms', $scope.form);
-        req.then(function() {
-            $scope.message = $scope.editingId ? 'Farm updated successfully!' : 'Farm added successfully!';
+        if (!$scope.editingId) return;
+        ApiService.put('/farms/' + $scope.editingId, $scope.form).then(function() {
+            $scope.message = 'Farm updated successfully!';
             $scope.resetForm();
             loadFarms();
         });
