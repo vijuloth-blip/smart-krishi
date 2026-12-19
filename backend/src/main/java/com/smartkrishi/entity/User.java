@@ -46,6 +46,10 @@ public class User {
     @Column(name = "profile_photo_data", columnDefinition = "TEXT")
     private String profilePhotoData;
 
+    @JsonIgnore
+    @Column(name = "app_pin_hash", length = 100)
+    private String appPinHash;
+
     @Column(nullable = false)
     private Boolean active = true;
 
@@ -84,6 +88,9 @@ public class User {
     @JsonIgnore
     public String getProfilePhotoData() { return profilePhotoData; }
     public void setProfilePhotoData(String profilePhotoData) { this.profilePhotoData = profilePhotoData; }
+    @JsonIgnore
+    public String getAppPinHash() { return appPinHash; }
+    public void setAppPinHash(String appPinHash) { this.appPinHash = appPinHash; }
     public Boolean getActive() { return active; }
     public void setActive(Boolean active) { this.active = active; }
     public Boolean getDeleted() { return Boolean.TRUE.equals(deleted); }

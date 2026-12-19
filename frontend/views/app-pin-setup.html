@@ -1,0 +1,17 @@
+<main class="app-entry-page">
+    <section class="app-entry-card">
+        <a class="app-entry-brand" href="#!/app-entry"><img src="assets/smart-krishi-mark.png" alt=""><span>SMART KRISHI</span></a>
+        <span class="auth-kicker">SECURE APP ACCESS</span>
+        <h1>Set your app PIN</h1>
+        <p class="auth-lead">Choose a 4-digit or 6-digit PIN. You can use it to open the app next time.</p>
+        <div class="alert alert-danger py-2 small" ng-if="error" role="alert">{{error}}</div>
+        <div class="alert alert-success py-2 small" ng-if="success" role="status">{{success}}</div>
+        <form ng-submit="savePin()">
+            <label class="form-label" for="newAppPin">New PIN</label>
+            <input id="newAppPin" class="form-control form-control-lg pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" ng-model="pin" autocomplete="new-password" required>
+            <label class="form-label mt-3" for="confirmAppPin">Confirm PIN</label>
+            <input id="confirmAppPin" class="form-control form-control-lg pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" ng-model="confirmPin" autocomplete="new-password" required>
+            <button class="btn btn-sk btn-lg w-100 mt-4" ng-disabled="loading">{{loading ? 'Saving…' : 'Save PIN and continue'}}</button>
+        </form>
+    </section>
+</main>

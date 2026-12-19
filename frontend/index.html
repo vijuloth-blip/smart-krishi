@@ -10,7 +10,7 @@
     <link href="css/style.css" rel="stylesheet">
 </head>
 <body ng-controller="MainController">
-<div class="app-frame" ng-class="{'is-auth': !isLoggedIn()}">
+<div class="app-frame" ng-class="{'is-auth': !isLoggedIn()}" ng-click="closeMobileMore()">
     <aside class="desktop-sidebar" ng-if="isLoggedIn()">
         <a class="brand-lockup" href="#!/{{currentUser.role === 'FARMER' ? 'farmer/dashboard' : 'admin/dashboard'}}">
             <span class="brand-mark"><img src="assets/smart-krishi-mark.png" alt=""></span>
@@ -33,6 +33,7 @@
             <a href="#!/admin/markets" ng-class="{active: isActive('/admin/markets')}"><i class="bi bi-shop-window"></i>Market & MSP Manager</a>
             <a href="#!/admin/advisories" ng-class="{active: isActive('/admin/advisories')}"><i class="bi bi-megaphone"></i>Advisory & Broadcast Center</a>
             <a href="#!/admin/reports" ng-class="{active: isActive('/admin/reports')}"><i class="bi bi-bar-chart-line"></i>Reports & Exports</a>
+            <a href="#!/admin/security" ng-if="currentUser.role === 'ADMIN'" ng-class="{active: isActive('/admin/security')}"><i class="bi bi-shield-lock"></i>Security</a>
             <a href="#!/admin/roles" ng-if="currentUser.role === 'ADMIN'" ng-class="{active: isActive('/admin/roles')}"><i class="bi bi-shield-lock"></i>Roles & Audit Logs</a>
         </nav>
         <div class="sidebar-account mt-auto">
@@ -68,30 +69,20 @@
         </section>
     </main>
 
-    <nav class="mobile-bottom-nav" ng-if="isLoggedIn() && currentUser.role === 'FARMER'" aria-label="Farmer app navigation">
-        <a href="#!/farmer/dashboard" ng-class="{active: isActive('/farmer/dashboard')}"><i class="bi bi-house-door"></i><span>Home</span></a>
-        <a href="#!/farmer/crops" ng-class="{active: isActive('/farmer/crops')}"><i class="bi bi-flower2"></i><span>Crops</span></a>
-        <a href="#!/farmer/expenses" ng-class="{active: isFinanceActive() && !isActive('/farmer/reports')}"><i class="bi bi-receipt"></i><span>Ledger</span></a>
-        <button class="mobile-more-toggle" type="button" ng-click="mobileMoreOpen = !mobileMoreOpen" ng-attr-aria-expanded="{{!!mobileMoreOpen}}" aria-label="More farmer pages"><i class="bi bi-three-dots"></i><span>More</span></button>
-        <div class="mobile-more-menu" ng-if="mobileMoreOpen">
-            <a href="#!/farmer/reports" ng-click="mobileMoreOpen = false"><i class="bi bi-bar-chart-line"></i>Past Records & Reports</a>
-            <a href="#!/farmer/schemes" ng-click="mobileMoreOpen = false"><i class="bi bi-bell"></i>Schemes & Alerts</a>
-            <a href="#!/farmer/requests" ng-click="mobileMoreOpen = false"><i class="bi bi-chat-square-text"></i>Support Requests</a>
-            <a href="#!/farmer/profile" ng-click="mobileMoreOpen = false"><i class="bi bi-person-gear"></i>Profile & Support</a>
-            <button type="button" ng-click="mobileMoreOpen = false; logout()"><i class="bi bi-box-arrow-right"></i>Log out</button>
+    <nav class="mobile-bottom-nav" ng-if="isLoggedIn() && currentUser.role === 'FARMER' && mobilePrimaryNav.length" ng-style="{'grid-template-columns': 'repeat(' + mobileNavColumns + ', minmax(0, 1fr))'}" aria-label="Farmer app navigation">
+        <a ng-repeat="item in mobilePrimaryNav" ng-href="#!{{item.path}}" ng-class="{active: isActive(item.path) || (item.path === '/farmer/crops' && isActive('/farmer/profile'))}"><i class="bi" ng-class="item.icon"></i><span>{{item.label}}</span></a>
+        <button class="mobile-more-toggle" type="button" ng-if="mobileMoreNav.length || currentUser.role === 'FARMER'" ng-click="toggleMobileMore($event)" ng-attr-aria-expanded="{{!!mobileMoreOpen}}" aria-label="More farmer pages"><i class="bi bi-three-dots"></i><span>More</span></button>
+        <div class="mobile-more-menu" ng-if="mobileMoreOpen" ng-click="$event.stopPropagation()">
+            <a ng-repeat="item in mobileMoreNav" ng-href="#!{{item.path}}" ng-click="closeMobileMore()"><i class="bi" ng-class="item.icon"></i>{{item.label}}</a>
+            <button type="button" ng-click="closeMobileMore(); logout()"><i class="bi bi-box-arrow-right"></i>Log out</button>
         </div>
     </nav>
-    <nav class="mobile-bottom-nav" ng-if="isLoggedIn() && currentUser.role !== 'FARMER'" aria-label="Admin navigation">
-        <a href="#!/admin/dashboard" ng-class="{active: isActive('/admin/dashboard')}"><i class="bi bi-grid-1x2"></i><span>Command</span></a>
-        <a href="#!/admin/farmers" ng-class="{active: isActive('/admin/farmers')}"><i class="bi bi-people"></i><span>Farmers</span></a>
-        <a href="#!/admin/records" ng-class="{active: isActive('/admin/records')}"><i class="bi bi-journal-check"></i><span>Records</span></a>
-        <a href="#!/admin/markets" ng-class="{active: isActive('/admin/markets')}"><i class="bi bi-shop"></i><span>Market</span></a>
-        <button class="mobile-more-toggle" type="button" ng-click="mobileMoreOpen = !mobileMoreOpen" ng-attr-aria-expanded="{{!!mobileMoreOpen}}" aria-label="More admin pages"><i class="bi bi-three-dots"></i><span>More</span></button>
-        <div class="mobile-more-menu" ng-if="mobileMoreOpen">
-            <a href="#!/admin/advisories" ng-click="mobileMoreOpen = false"><i class="bi bi-megaphone"></i>Advisory & Broadcast Center</a>
-            <a href="#!/admin/reports" ng-click="mobileMoreOpen = false"><i class="bi bi-bar-chart-line"></i>Reports & Exports</a>
-            <a href="#!/admin/roles" ng-if="currentUser.role === 'ADMIN'" ng-click="mobileMoreOpen = false"><i class="bi bi-shield-lock"></i>Roles & Audit Logs</a>
-            <button type="button" ng-click="mobileMoreOpen = false; logout()"><i class="bi bi-box-arrow-right"></i>Log out</button>
+    <nav class="mobile-bottom-nav" ng-if="isLoggedIn() && currentUser.role !== 'FARMER' && mobilePrimaryNav.length" ng-style="{'grid-template-columns': 'repeat(' + mobileNavColumns + ', minmax(0, 1fr))'}" aria-label="Admin navigation">
+        <a ng-repeat="item in mobilePrimaryNav" ng-href="#!{{item.path}}" ng-class="{active: isActive(item.path)}"><i class="bi" ng-class="item.icon"></i><span>{{item.label}}</span></a>
+        <button class="mobile-more-toggle" type="button" ng-if="mobileMoreNav.length" ng-click="toggleMobileMore($event)" ng-attr-aria-expanded="{{!!mobileMoreOpen}}" aria-label="More admin pages"><i class="bi bi-three-dots"></i><span>More</span></button>
+        <div class="mobile-more-menu" ng-if="mobileMoreOpen" ng-click="$event.stopPropagation()">
+            <a ng-repeat="item in mobileMoreNav" ng-href="#!{{item.path}}" ng-click="closeMobileMore()"><i class="bi" ng-class="item.icon"></i>{{item.label}}</a>
+            <button type="button" ng-click="closeMobileMore(); logout()"><i class="bi bi-box-arrow-right"></i>Log out</button>
         </div>
     </nav>
 </div>
@@ -103,6 +94,8 @@
 <script src="js/app.js"></script>
 <script src="js/services/apiService.js"></script>
 <script src="js/controllers/authController.js"></script>
+<script src="js/controllers/appEntryController.js"></script>
+<script src="js/controllers/adminSecurityController.js"></script>
 <script src="js/controllers/farmerDashboardController.js"></script>
 <script src="js/controllers/farmController.js"></script>
 <script src="js/controllers/cropController.js"></script>
